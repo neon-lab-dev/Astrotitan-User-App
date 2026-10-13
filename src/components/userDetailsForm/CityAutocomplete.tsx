@@ -1,4 +1,3 @@
-/* eslint-disable react-native/no-inline-styles */
 import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
@@ -13,7 +12,7 @@ const theme = {
   colors: {
     background: '#FFFFFF',
     border: '#E0E0E0',
-    borderFocused: '#D4AF37', // your primary color
+    borderFocused: '#D4AF37',
     text: '#1A1A1A',
     placeholder: '#9E9E9E',
     error: '#FF3B30',
@@ -42,7 +41,8 @@ const theme = {
 const isValidCity = (text: string) => {
   if (!text) return false;
   const trimmed = text.trim();
-  return /^[A-Za-z\s,'-]{2,50}$/.test(trimmed);
+  // Note: allow comma + space since value may be "Ahmedabad, Gujarat"
+  return /^[A-Za-z\s,'-]{2,80}$/.test(trimmed);
 };
 
 const CityInput = ({ value, setValue }: any) => {
@@ -59,14 +59,20 @@ const CityInput = ({ value, setValue }: any) => {
     states.forEach(state => {
       const stateCities = getCitiesByStateId(state.id);
       stateCities.forEach(city => {
-        allCities.push({ label: city.name, value: city.name });
+        allCities.push({
+          // 👇 "Ahmedabad, Gujarat" — shown in list & matched by search
+          label: `${city.name}, ${state.name}`,
+          // 👇 clean value stored in the form; change to label if you want state saved too
+          value: city.name,
+        });
       });
     });
 
     return allCities;
   }, []);
 
-  const error = touched && !isValidCity(value) ? 'Please select a valid city' : '';
+  const error =
+    touched && !isValidCity(value) ? 'Please select a valid city' : '';
 
   return (
     <View style={styles.wrapper}>
@@ -82,6 +88,9 @@ const CityInput = ({ value, setValue }: any) => {
         listMode="FLATLIST"
         maxHeight={300}
         onClose={() => setTouched(true)}
+
+        // 👇 Helps search match "Ahmedabad, Gujarat" or just "Gujarat"
+        searchableItemProps={{}} // no-op, kept for clarity
 
         // 🎨 Themed styles
         style={[

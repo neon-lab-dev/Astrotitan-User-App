@@ -28,17 +28,18 @@ export default function OnboardingScreen() {
     await Storage.setOnboardingDone();
     navigation.replace('RegisterWithPhone');
   };
+  
+useEffect(() => {
+  rotation.value = withRepeat(
+    withTiming(360, {
+      duration: 12000,
+      easing: Easing.linear,
+    }),
+    -1,
+    false,
+  );
+}, []);
 
-  useEffect(() => {
-    rotation.value = withRepeat(
-      withTiming(360, {
-        duration: 12000,
-        easing: Easing.linear,
-      }),
-      -1,
-      false,
-    );
-  }, []);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
@@ -90,15 +91,22 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    justifyContent: 'space-between',
-  },
+  flex: 1,
+  paddingHorizontal: 16,
+  justifyContent: "space-between",
+  paddingTop: 24,
+  paddingBottom: 32,
+},
+
   topSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
+    alignItems: "center",
   },
+
+  image: {
+  width: 260,
+  height: 260,
+},
+
   textSection: {
     alignItems: 'center',
     gap: 12,
@@ -116,7 +124,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 24,
     paddingHorizontal: 20,
-    marginBottom: 56,
+    marginBottom: 12,
   },
   bottomSection: {
     flex: 0,

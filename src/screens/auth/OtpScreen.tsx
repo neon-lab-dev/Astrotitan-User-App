@@ -77,7 +77,6 @@ export default function OtpScreen() {
         emailOrPhone: params.phone || params.email,
         otp: otpValue,
       };
-
       let response;
 
       if (params.source === 'login') {

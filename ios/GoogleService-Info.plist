@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>291765875122-24heg01ese4ue8vbbo6kfqs15u90limn.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyC19jzNZJkc0pUPQOV2XK7xBRSEDZVeRt0</string>
+	<key>GCM_SENDER_ID</key>
+	<string>291765875122</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.astrotitanuser</string>
+	<key>PROJECT_ID</key>
+	<string>astrotitan-8bd1e</string>
+	<key>STORAGE_BUCKET</key>
+	<string>astrotitan-8bd1e.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:291765875122:ios:90ceb8ffa3340bde02f4ab</string>
+</dict>
+</plist>

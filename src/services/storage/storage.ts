@@ -29,10 +29,29 @@ export const Storage = {
     await AsyncStorage.setItem('USER', JSON.stringify(user));
   },
 
+ 
   getUser: async () => {
-    const user = await AsyncStorage.getItem('USER');
-    return user ? JSON.parse(user) : null;
+  console.log('[STORAGE] Reading USER from AsyncStorage');
+
+  const user = await AsyncStorage.getItem('USER');
+
+  console.log('[STORAGE] USER read completed', {
+    hasUser: user !== null,
+    length: user?.length ?? 0,
+  });
+
+  if (!user) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(user);
+  } catch (error) {
+    console.error('[STORAGE] USER contains invalid JSON', error);
+    return null;
+  }
   },
+
 
   removeUser: async () => {
     await AsyncStorage.removeItem('USER');

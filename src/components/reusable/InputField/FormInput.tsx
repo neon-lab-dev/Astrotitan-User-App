@@ -1,6 +1,4 @@
-
 import { View } from "react-native";
-
 import AppInput from "./AppInput";
 import { Controller } from 'react-hook-form';
 

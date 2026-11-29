@@ -46,7 +46,7 @@ const ProfileScreen = () => {
     await Storage.removeUser();
 
     dispatch(clearAuth());
-    navigation.replace('LoginWithPhone');
+    navigation.replace('LoginWithEmail');
   };
   const onPressLogout = () => {
     BottomSheetService.open(

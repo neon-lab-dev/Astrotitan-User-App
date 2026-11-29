@@ -1,7 +1,12 @@
-// components/TimePicker.tsx
-
-import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View, Modal, FlatList, Pressable } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Modal,
+  FlatList,
+  Pressable,
+} from 'react-native';
 import { SansText } from '../reusable/Text/SansText';
 import { SatoshiText } from '../reusable/Text/SatoshiText';
 
@@ -9,48 +14,87 @@ type TimePickerType = 'hour' | 'minute' | 'period' | null;
 
 const hours = Array.from(
   { length: 12 },
-  (_, index) => String(index + 1).padStart(2, '0')
+  (_, index) => String(index + 1).padStart(2, '0'),
 );
 const minutes = Array.from(
   { length: 60 },
-  (_, index) => String(index).padStart(2, '0')
+  (_, index) => String(index).padStart(2, '0'),
 );
 const periods = ['AM', 'PM'];
 
+const ADVANCE_DELAY = 300;
+const ITEM_HEIGHT = 60; // pickerItem height 50 + margin 5*2
+
 const TimePicker = ({ value, setValue }: any) => {
   const [showTimePicker, setShowTimePicker] = useState<TimePickerType>(null);
+
+  // ✅ Track pending auto-advance timers so we can cancel them
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimer.current) {
+        clearTimeout(advanceTimer.current);
+        advanceTimer.current = null;
+      }
+    };
+  }, []);
 
   const hoursVal = value?.hours || '';
   const minutesVal = value?.minutes || '';
   const periodVal = value?.period || '';
 
-  const update = (key: string, val: string) => {
-    setValue({
-      ...value,
-      [key]: val,
-    });
-  };
+  const update = useCallback(
+    (key: string, val: string) => {
+      // ✅ Guard against undefined `value` on first interaction
+      setValue({
+        ...(value || {}),
+        [key]: val,
+      });
+    },
+    [value, setValue],
+  );
 
-  const handleHourSelect = (hour: string) => {
-    update('hours', hour);
-    setShowTimePicker(null);
-    setTimeout(() => {
-      setShowTimePicker('minute');
-    }, 300);
-  };
+  const scheduleAdvance = useCallback((next: TimePickerType) => {
+    if (advanceTimer.current) {
+      clearTimeout(advanceTimer.current);
+    }
+    advanceTimer.current = setTimeout(() => {
+      setShowTimePicker(next);
+      advanceTimer.current = null;
+    }, ADVANCE_DELAY);
+  }, []);
 
-  const handleMinuteSelect = (minute: string) => {
-    update('minutes', minute);
-    setShowTimePicker(null);
-    setTimeout(() => {
-      setShowTimePicker('period');
-    }, 300);
-  };
+  const handleHourSelect = useCallback(
+    (hour: string) => {
+      update('hours', hour);
+      setShowTimePicker(null);
+      scheduleAdvance('minute');
+    },
+    [update, scheduleAdvance],
+  );
 
-  const handlePeriodSelect = (period: string) => {
-    update('period', period);
-    setShowTimePicker(null);
-  };
+  const handleMinuteSelect = useCallback(
+    (minute: string) => {
+      update('minutes', minute);
+      setShowTimePicker(null);
+      scheduleAdvance('period');
+    },
+    [update, scheduleAdvance],
+  );
+
+  const handlePeriodSelect = useCallback(
+    (period: string) => {
+      update('period', period);
+      setShowTimePicker(null);
+      // No advance after period
+      if (advanceTimer.current) {
+        clearTimeout(advanceTimer.current);
+        advanceTimer.current = null;
+      }
+    },
+    [update],
+  );
 
   const getPickerData = () => {
     switch (showTimePicker) {
@@ -78,15 +122,79 @@ const TimePicker = ({ value, setValue }: any) => {
     }
   };
 
-  const handleTimeItemPress = (item: string) => {
-    if (showTimePicker === 'hour') {
-      handleHourSelect(item);
-    } else if (showTimePicker === 'minute') {
-      handleMinuteSelect(item);
-    } else if (showTimePicker === 'period') {
-      handlePeriodSelect(item);
+  const handleTimeItemPress = useCallback(
+    (item: string) => {
+      if (showTimePicker === 'hour') {
+        handleHourSelect(item);
+      } else if (showTimePicker === 'minute') {
+        handleMinuteSelect(item);
+      } else if (showTimePicker === 'period') {
+        handlePeriodSelect(item);
+      }
+    },
+    [
+      showTimePicker,
+      handleHourSelect,
+      handleMinuteSelect,
+      handlePeriodSelect,
+    ],
+  );
+
+  const closePicker = useCallback(() => {
+    if (advanceTimer.current) {
+      clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
     }
-  };
+    setShowTimePicker(null);
+  }, []);
+
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: ITEM_HEIGHT,
+      offset: ITEM_HEIGHT * index,
+      index,
+    }),
+    [],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: string }) => {
+      const isSelected =
+        (showTimePicker === 'hour' && hoursVal === item) ||
+        (showTimePicker === 'minute' && minutesVal === item) ||
+        (showTimePicker === 'period' && periodVal === item);
+
+      return (
+        <TouchableOpacity
+          style={[
+            styles.pickerItem,
+            showTimePicker === 'period' && styles.periodPickerItem,
+            isSelected && styles.pickerItemActive,
+          ]}
+          onPress={() => handleTimeItemPress(item)}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityState={{ selected: isSelected }}
+        >
+          <SansText
+            style={[
+              styles.pickerItemText,
+              isSelected && styles.pickerItemTextActive,
+            ]}
+          >
+            {item}
+          </SansText>
+        </TouchableOpacity>
+      );
+    },
+    [
+      showTimePicker,
+      hoursVal,
+      minutesVal,
+      periodVal,
+      handleTimeItemPress,
+    ],
+  );
 
   return (
     <View>
@@ -147,59 +255,38 @@ const TimePicker = ({ value, setValue }: any) => {
         visible={showTimePicker !== null}
         transparent
         animationType="fade"
-        onRequestClose={() => setShowTimePicker(null)}
+        onRequestClose={closePicker}
       >
-        <Pressable
-          style={styles.modalOverlay}
-          onPress={() => setShowTimePicker(null)}
-        >
-          <Pressable
+        {/* ✅ Single backdrop Pressable. Inner View stops touches via responder. */}
+        <Pressable style={styles.modalOverlay} onPress={closePicker}>
+          <View
             style={styles.modalContent}
-            onPress={(event) => event.stopPropagation()}
+            onStartShouldSetResponder={() => true}
           >
             <View style={styles.modalHeader}>
               <SatoshiText style={styles.modalTitle}>
                 {getPickerTitle()}
               </SatoshiText>
-              <TouchableOpacity onPress={() => setShowTimePicker(null)}>
+              <TouchableOpacity onPress={closePicker}>
                 <SansText style={styles.closeText}>Close</SansText>
               </TouchableOpacity>
             </View>
 
             <FlatList
               data={getPickerData()}
-              keyExtractor={(item) => item}
+              keyExtractor={item => item}
               numColumns={showTimePicker === 'period' ? 2 : 4}
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.pickerList}
-              renderItem={({ item }) => {
-                const isSelected =
-                  (showTimePicker === 'hour' && hoursVal === item) ||
-                  (showTimePicker === 'minute' && minutesVal === item) ||
-                  (showTimePicker === 'period' && periodVal === item);
-
-                return (
-                  <TouchableOpacity
-                    style={[
-                      styles.pickerItem,
-                      showTimePicker === 'period' && styles.periodPickerItem,
-                      isSelected && styles.pickerItemActive,
-                    ]}
-                    onPress={() => handleTimeItemPress(item)}
-                  >
-                    <SansText
-                      style={[
-                        styles.pickerItemText,
-                        isSelected && styles.pickerItemTextActive,
-                      ]}
-                    >
-                      {item}
-                    </SansText>
-                  </TouchableOpacity>
-                );
-              }}
+              initialNumToRender={24}
+              maxToRenderPerBatch={24}
+              windowSize={5}
+              removeClippedSubviews={false}
+              getItemLayout={getItemLayout}
+              renderItem={renderItem}
             />
-          </Pressable>
+          </View>
         </Pressable>
       </Modal>
     </View>
@@ -226,7 +313,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   periodField: {
-    width: 70, // Changed from flex: 1 to fixed width
+    width: 70,
     height: 52,
     borderWidth: 1,
     borderColor: '#e7c555',

@@ -40,18 +40,18 @@ export default function CountrySelector({
 
 const styles = StyleSheet.create({
   label: {
-    fontSize: 18,
+    fontSize: 14,
     color: "#0D0D0D",
-    marginBottom: 8,
+    marginBottom: 4,
     lineHeight: 26,
   },
 
   container: {
-    height: 72,
-    borderRadius: 18,
+    height: 55,
+    borderRadius: 10,
     borderWidth: 1.2,
-    borderColor: "#D4AF37",
-    backgroundColor: "#E9D8A6",
+    borderColor: "#e7c555",
+    backgroundColor: "#fdf5da",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

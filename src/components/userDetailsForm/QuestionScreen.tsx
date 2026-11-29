@@ -1,35 +1,18 @@
 /* eslint-disable react-native/no-inline-styles */
-
-import React, {useState} from 'react';
-import {
-  BackHandler,
-  ScrollView,
-  View,
-} from 'react-native';
-
-import {
-  useFocusEffect,
-} from '@react-navigation/native';
-
-import {
-  useDispatch,
-  useSelector,
-} from 'react-redux';
-
-import {
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
+import React, { useState } from 'react';
+import { BackHandler, ScrollView, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppHeader from '../reusable/AppHeader/AppHeader';
 import ReusableButton from '../reusable/ReusableButton/ReusableButton';
-
-import {RootState, store} from '../../redux/store';
-
+import { RootState, store } from '../../redux/store';
 import {
   nextStep,
   prevStep,
   setAnswer,
 } from '../../redux/features/userDetailsForm/userDetailsDormSlice';
+import { useNavigation } from '@react-navigation/native';
 
 interface Props {
   questionKey: string;
@@ -61,29 +44,22 @@ const QuestionScreen: React.FC<Props> = ({
   onFinalSubmit,
 }) => {
   const dispatch = useDispatch();
+  const navigation = useNavigation<any>();
 
   // Get Android/iOS safe-area dimensions
   const insets = useSafeAreaInsets();
 
   const savedValue = useSelector(
-    (state: RootState) =>
-      state.userDetailForm.answers[questionKey],
+    (state: RootState) => state.userDetailForm.answers[questionKey],
   );
 
-  const step = useSelector(
-    (state: RootState) =>
-      state.userDetailForm.step,
-  );
+  const step = useSelector((state: RootState) => state.userDetailForm.step);
 
   const totalSteps = 6;
 
-  const [value, setValue] = useState(
-    savedValue ?? initialValue,
-  );
+  const [value, setValue] = useState(savedValue ?? initialValue);
 
-  const isValid = validate
-    ? validate(value)
-    : true;
+  const isValid = validate ? validate(value) : true;
 
   /**
    * Handle Continue / Submit
@@ -133,19 +109,13 @@ const QuestionScreen: React.FC<Props> = ({
         return false;
       };
 
-      const subscription =
-        BackHandler.addEventListener(
-          'hardwareBackPress',
-          onBackPress,
-        );
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
 
       return () => subscription.remove();
-    }, [
-      step,
-      value,
-      dispatch,
-      questionKey,
-    ]),
+    }, [step, value, dispatch, questionKey]),
   );
 
   /**
@@ -161,6 +131,8 @@ const QuestionScreen: React.FC<Props> = ({
 
     if (step > 0) {
       dispatch(prevStep());
+    } else {
+      navigation.replace('RegisterWithEmail');
     }
   };
 
@@ -232,10 +204,7 @@ const QuestionScreen: React.FC<Props> = ({
              * This automatically adds the required
              * bottom safe-area space.
              */
-            paddingBottom: Math.max(
-              insets.bottom,
-              16,
-            ),
+            paddingBottom: Math.max(insets.bottom, 16),
 
             backgroundColor: '#FBF7EB',
 
@@ -244,11 +213,7 @@ const QuestionScreen: React.FC<Props> = ({
           }}
         >
           <ReusableButton
-            title={
-              step === totalSteps - 1
-                ? 'Submit'
-                : 'Continue'
-            }
+            title={step === totalSteps - 1 ? 'Submit' : 'Continue'}
             variant="solid"
             onPress={handleNext}
             loading={loading}

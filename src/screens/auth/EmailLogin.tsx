@@ -1,13 +1,12 @@
 /* eslint-disable react-native/no-inline-styles */
 import { useForm } from 'react-hook-form';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useLoginMutation } from '../../redux/features/auth/authApi';
 import { useNavigation } from '@react-navigation/native';
 import AnimatedScreen from '../../components/layout/AnimatedScreen';
 import AuthTitle from '../../components/auth/AuthTitle';
 import FormInput from '../../components/reusable/InputField/FormInput';
 import { SansText } from '../../components/reusable/Text/SansText';
-import OrDivider from '../../components/auth/OrDivider';
 import ReusableButton from '../../components/reusable/ReusableButton/ReusableButton';
 import AuthSecondaryNavigation from '../../components/auth/AuthSecondaryNavigation';
 import TermsAndConditions from '../../components/auth/TermsAndConditions';
@@ -102,7 +101,7 @@ export default function EmailLogin() {
               disabled={!isEmailValid}
             />
 
-            <OrDivider />
+            {/* <OrDivider />
 
             <TouchableOpacity
               onPress={() => navigation.replace('LoginWithPhone')}
@@ -118,13 +117,13 @@ export default function EmailLogin() {
               >
                 Login with Mobile Number
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
           <View style={{ gap: 24 }}>
             <AuthSecondaryNavigation
               question="New User?"
               option=" Sign Up"
-              action={() => navigation.replace('RegisterWithPhone')}
+              action={() => navigation.replace('RegisterWithEmail')}
             />
             <TermsAndConditions />
           </View>

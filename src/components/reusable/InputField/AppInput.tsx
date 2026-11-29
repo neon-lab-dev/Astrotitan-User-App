@@ -292,14 +292,14 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     color: "#0D0D0D",
-    // marginBottom: 4,
+    marginBottom: 4,
     lineHeight: 26,
   },
 
   phoneWrapper: {
     flexDirection: "row",
     alignItems: "center",
-     height: 55,
+    height: 55,
     borderRadius: 10,
     borderWidth: 1.2,
     fontSize: 15,

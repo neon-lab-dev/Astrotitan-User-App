@@ -104,7 +104,7 @@ useEffect(() => {
       // Navigate based on onboarding status
       if (onboardingDone) {
         console.log("✅ Onboarding done, going to Login");
-        navigation.replace("LoginWithPhone");
+        navigation.replace("LoginWithEmail");
       } else {
         console.log("🔄 Onboarding not done, going to Onboarding");
         navigation.replace("Onboarding");
@@ -114,7 +114,7 @@ useEffect(() => {
       console.error("❌ Initialize app error:", error);
       // Fallback: go to login after delay
       setTimeout(() => {
-        navigation.replace("LoginWithPhone");
+        navigation.replace("LoginWithEmail");
       }, 1000);
     }
   };

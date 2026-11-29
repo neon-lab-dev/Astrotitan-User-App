@@ -3,26 +3,35 @@ import { useForm } from 'react-hook-form';
 import { useSignupMutation } from '../../redux/features/auth/authApi';
 import { useNavigation } from '@react-navigation/native';
 import AnimatedScreen from '../../components/layout/AnimatedScreen';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import AuthTitle from '../../components/auth/AuthTitle';
 import FormInput from '../../components/reusable/InputField/FormInput';
 import { SansText } from '../../components/reusable/Text/SansText';
-import OrDivider from '../../components/auth/OrDivider';
 import ReusableButton from '../../components/reusable/ReusableButton/ReusableButton';
 import AuthSecondaryNavigation from '../../components/auth/AuthSecondaryNavigation';
 import TermsAndConditions from '../../components/auth/TermsAndConditions';
 import AuthLayout from '../../components/layout/layouts/AuthLayout';
+import CountrySelector from '../../components/auth/CountrySelector';
+import React, { useState } from 'react';
+import BottomSheetService from '../../redux/features/ui/GlobalSheet/BottomSheetService';
+import CountryBottomSheet from '../../components/auth/CountryBottomSheet';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 type RegisterForm = {
   email: string;
   role: string;
 };
 
 export default function EmailRegister() {
-  const {
-    control,
-    handleSubmit,
-    watch,
-  } = useForm<RegisterForm>({
+  // COUNTRY STATE
+  const [country, setCountry] = useState({
+    name: 'India',
+    code: 'IN',
+    callingCode: '91',
+    flag: '🇮🇳',
+  });
+
+  const { control, handleSubmit, watch } = useForm<RegisterForm>({
     defaultValues: {
       email: '',
       role: 'user',
@@ -43,6 +52,12 @@ export default function EmailRegister() {
 
   const onSubmit = async (data: RegisterForm) => {
     try {
+      // ✅ Persist selected country for later use
+      // 🔧 ADAPT: confirm these two method names match your Storage service API.
+      // If your service uses a dedicated method (e.g. Storage.setCountry),
+      // replace the JSON.stringify line with that call.
+      await AsyncStorage.setItem('selectedCountry', JSON.stringify(country));
+
       const payload = {
         email: data.email,
         phoneNumber: '',
@@ -63,15 +78,49 @@ export default function EmailRegister() {
     }
   };
 
+  const openCountryBottomSheet = () => {
+    BottomSheetService.open(
+      React.createElement(CountryBottomSheet, {
+        selectedCountry: country,
+        onSelectCountry: (selected: any) => {
+          setCountry({
+            name: selected.name,
+            code: selected.code,
+            callingCode: selected.callingCode,
+            flag: selected.flag,
+          });
+          if (selected.code !== 'IN') {
+            navigation.navigate('RegisterWithEmail');
+          }
+          BottomSheetService.close();
+        },
+        onClose: () => BottomSheetService.close(),
+      }),
+      {
+        height: '85%',
+        hasGradient: false,
+      },
+    );
+  };
+
   return (
     <AuthLayout>
       <AnimatedScreen>
         <View style={styles.container}>
           <View>
-            <AuthTitle title="Create Account" children="Enter your email address to continue" />
+            <AuthTitle
+              title="Create Account"
+              children="Select your country and enter your email address to continue"
+            />
 
-            <View style={{ marginTop: 26, marginBottom: 24, gap: 26 }}>
-              {/* PASSWORD */}
+            <View style={{ marginTop: 26, marginBottom: 24, gap: 8 }}>
+              <CountrySelector
+                label="Country"
+                value={country.name}
+                flag={country.flag}
+                onPress={openCountryBottomSheet}
+              />
+
               <FormInput
                 control={control}
                 name="email"
@@ -102,30 +151,12 @@ export default function EmailRegister() {
               onPress={handleSubmit(onSubmit)}
               disabled={!isEmailValid}
             />
-
-            <OrDivider />
-
-            <TouchableOpacity
-              onPress={() => navigation.replace('RegisterWithPhone')}
-            >
-              <Text
-                style={{
-                  textAlign: 'center',
-                  color: '#7a7a7a',
-                  fontSize: 14,
-                  fontFamily: 'GeneralSans-Medium',
-                  textDecorationLine: 'underline',
-                }}
-              >
-                Register with Mobile Number
-              </Text>
-            </TouchableOpacity>
           </View>
           <View style={{ gap: 24 }}>
             <AuthSecondaryNavigation
               question="Old User?"
               option=" Login"
-              action={() => navigation.replace('LoginWithPhone')}
+              action={() => navigation.replace('LoginWithEmail')}
             />
             <TermsAndConditions />
           </View>
@@ -147,6 +178,5 @@ const styles = StyleSheet.create({
     fontFamily: 'GeneralSans-Medium',
     textAlign: 'left',
     fontSize: 14,
-    marginTop: 12,
   },
 });

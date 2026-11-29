@@ -7,7 +7,7 @@ import { RootStackParamList } from "./types";
 import OnboardingScreen from "../screens/onboarding/OnboardingScreen";
 import EmailLogin from "../screens/auth/EmailLogin";
 import EmailRegister from "../screens/auth/EmailRegister";
-import PhoneLogin from "../screens/auth/PhoneLogin";
+// import PhoneLogin from "../screens/auth/PhoneLogin";
 import PhoneRegister from "../screens/auth/PhoneRegister";
 import OtpScreen from "../screens/auth/OtpScreen";
 import TermsAndConditions from "../screens/TermsAndConditions";
@@ -56,10 +56,10 @@ export default function RootNavigator() {
         component={EmailRegister}
       />
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="LoginWithPhone"
         component={PhoneLogin}
-      />
+      /> */}
       <Stack.Screen
         name="RegisterWithPhone"
         component={PhoneRegister}

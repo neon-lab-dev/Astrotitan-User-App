@@ -140,7 +140,7 @@ export default function PhoneRegister() {
               children="Enter your phone number to continue"
             />
 
-            <View style={{ marginTop: 26, marginBottom: 24, gap: 26 }}>
+            <View style={{ marginTop: 26, marginBottom: 24, gap: 16 }}>
               <CountrySelector
                 label="Country"
                 value={country.name}
@@ -168,7 +168,7 @@ export default function PhoneRegister() {
 
               {/* ERROR MESSAGE */}
               {error && (
-                <View style={styles.errorContainer}>
+                <View>
                   <SansText style={styles.apiError}>{error}</SansText>
                 </View>
               )}
@@ -205,7 +205,7 @@ export default function PhoneRegister() {
             <AuthSecondaryNavigation
               question="Old User?"
               option=" Login"
-              action={() => navigation.replace('LoginWithPhone')}
+              action={() => navigation.replace('LoginWithEmail')}
             />
             <TermsAndConditions />
           </View>
@@ -221,9 +221,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 32,
     paddingHorizontal: 16,
-  },
-  errorContainer: {
-    marginTop: 4,
   },
   apiError: {
     color: '#C2371E',

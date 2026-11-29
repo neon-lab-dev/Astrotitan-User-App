@@ -150,7 +150,7 @@ export default function ReusableButton({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 47,
+    minHeight: 52,
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",

@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {SansText} from '../reusable/Text/SansText';
 import {IconName, ICONS} from '../../assets/svg';
 
@@ -19,6 +19,7 @@ export function CustomTabBar({
   descriptors,
   navigation,
 }: BottomTabBarProps) {
+const insets = useSafeAreaInsets();
 
   const activeRoute = state.routes[state.index];
 
@@ -36,6 +37,8 @@ export function CustomTabBar({
     <View
       style={[
         styles.container,
+                { paddingBottom: insets.bottom > 0 ? insets.bottom : 8 } 
+
       ]}
     >
       {state.routes.map((route, index) => {

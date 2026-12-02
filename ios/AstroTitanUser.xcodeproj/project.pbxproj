@@ -56,6 +56,7 @@
 		6561274D16184F8D98CD10FE /* Satoshi-Bold.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Satoshi-Bold.otf"; path = "../src/assets/fonts/satoshi/Satoshi-Bold.otf"; sourceTree = "<group>"; };
 		6F681627E5324FDBAE4187DE /* GeneralSans-ExtralightItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "GeneralSans-ExtralightItalic.otf"; path = "../src/assets/fonts/google_sans/GeneralSans-ExtralightItalic.otf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = AstroTitanUser/AppDelegate.swift; sourceTree = "<group>"; };
+		80354DCD30BFE6970047A226 /* AstroTitanUser.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = AstroTitanUser.entitlements; path = AstroTitanUser/AstroTitanUser.entitlements; sourceTree = "<group>"; };
 		8083C1983088A6880068285C /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = AstroTitanUser/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		96EFE040FDBE4F5D969A4089 /* GeneralSans-SemiboldItalic.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "GeneralSans-SemiboldItalic.otf"; path = "../src/assets/fonts/google_sans/GeneralSans-SemiboldItalic.otf"; sourceTree = "<group>"; };
@@ -88,6 +89,7 @@
 		13B07FAE1A68108700A75B9A /* AstroTitanUser */ = {
 			isa = PBXGroup;
 			children = (
+				80354DCD30BFE6970047A226 /* AstroTitanUser.entitlements */,
 				8083C1983088A6880068285C /* GoogleService-Info.plist */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
@@ -383,6 +385,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = AstroTitanUser/AstroTitanUser.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -417,6 +420,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = AstroTitanUser/AstroTitanUser.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

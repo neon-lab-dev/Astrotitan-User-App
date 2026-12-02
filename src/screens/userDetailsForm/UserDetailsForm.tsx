@@ -113,7 +113,6 @@ const questions = [
     initialValue: '',
     text: 'Where were you born?',
     description: 'Enter your city of birth.',
-
     render: ({ value, setValue }: any) => (
       <CityInput value={value} setValue={setValue} />
     ),

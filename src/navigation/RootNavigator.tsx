@@ -1,8 +1,6 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-
 import SplashScreen from "../screens/splash/SplashScreen";
-
 import { RootStackParamList } from "./types";
 import OnboardingScreen from "../screens/onboarding/OnboardingScreen";
 import EmailLogin from "../screens/auth/EmailLogin";

@@ -15,7 +15,7 @@ export default function ScreenWrapper({ children }: any) {
         style={[
           styles.content,
           {
-            // paddingBottom: insets.bottom,
+            paddingBottom: insets.bottom,
           },
         ]}
       >

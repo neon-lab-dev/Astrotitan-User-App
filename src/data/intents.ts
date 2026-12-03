@@ -26,7 +26,7 @@ export const INTENTS: Intent[] = [
   {
     id: "finance",
     title: "Wealth & Finance",
-    icon: "StarIcon",
+    icon: "starInactive",
   },
   {
     id: "health",

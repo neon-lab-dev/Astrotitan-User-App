@@ -820,7 +820,7 @@ const styles = StyleSheet.create({
   },
 
   genderTextActive: {
-    color: '#D4AF37',
+    color: '#000',
   },
 
   /* ================= MODAL ================= */

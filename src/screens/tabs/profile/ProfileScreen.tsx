@@ -122,6 +122,10 @@ const ProfileScreen = () => {
           <View style={{ paddingHorizontal: 16, gap: 24, paddingVertical: 24 }}>
             <View style={styles.profileCard}>
               {/* PROFILE IMAGE */}
+              <View style={{flexDirection: 'row',
+    alignItems:'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,}}>
               <Image
                 source={
                   user?.profile?.profilePicture
@@ -132,7 +136,23 @@ const ProfileScreen = () => {
                 }
                 style={styles.avatar}
               />
+              <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate('PersonalInformation');
+                  }}
+                  style={{
+                    backgroundColor: '#F5F5F5',
 
+                    padding: 12,
+
+                    borderRadius: 40,
+
+                    
+                  }}
+                >
+                  <ArrowRoundedIcon color="#0D0D0D" />
+                </TouchableOpacity>
+</View>
               {/* PROFILE INFO */}
               <View style={styles.profileLeft}>
                 <View
@@ -152,26 +172,7 @@ const ProfileScreen = () => {
                 </View>
 
                 {/* ARROW */}
-                <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('PersonalInformation');
-                  }}
-                  style={{
-                    backgroundColor: '#F5F5F5',
-
-                    padding: 12,
-
-                    borderRadius: 40,
-
-                    transform: [
-                      {
-                        rotate: '-90deg',
-                      },
-                    ],
-                  }}
-                >
-                  <ArrowRoundedIcon color="#0D0D0D" />
-                </TouchableOpacity>
+                
               </View>
             </View>
 

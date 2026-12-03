@@ -50,7 +50,7 @@ const SuccessScreen = ({
                 require('@/assets/images/tick.png')
               }
               style={styles.image}
-            />
+            />  
 
             {/* Title */}
             <SatoshiText style={styles.title}>
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   image: {
     width: 180,
     height: 180,
-    marginBottom: 8,
+
   },
 
   title: {

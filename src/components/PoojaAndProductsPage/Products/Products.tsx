@@ -17,14 +17,24 @@ const Products = ({ products, isLoading }: any) => {
     <View style={styles.container}>
       <View
         style={{
-          gap: 24,
-          marginTop: 10,
+          
+          marginTop: 24,
         }}
       >
+        <SatoshiText
+            style={{
+              fontSize: 14,
+              paddingLeft:16,
+              color: '#1a1a2e',
+              fontFamily: 'Satoshi-Bold',
+            }}
+          >
+            Intents
+          </SatoshiText>
         <FlatList
           data={INTENTS}
           horizontal
-          showsHorizontalScrollIndicator={false}
+          showsHorizontalScrollIndickator={false}
           keyExtractor={item => item.id}
           contentContainerStyle={{
             marginTop: 12,
@@ -41,7 +51,7 @@ const Products = ({ products, isLoading }: any) => {
         {!hasNoProducts && (
           <SatoshiText
             style={{
-              fontSize: 16,
+              fontSize: 14,
               color: '#1a1a2e',
               fontFamily: 'Satoshi-Bold',
             }}

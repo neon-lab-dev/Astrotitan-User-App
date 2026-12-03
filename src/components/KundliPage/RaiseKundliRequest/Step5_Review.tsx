@@ -154,6 +154,8 @@ const styles = StyleSheet.create({
     marginTop: 16,
     padding: 16,
     backgroundColor: '#F8F8F8',
+    borderColor: "#D4AF37",
+    borderWidth:1,
     borderRadius: 12,
   },
   notesLabel: {

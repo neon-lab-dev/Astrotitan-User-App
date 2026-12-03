@@ -138,8 +138,8 @@ const CheckoutQuestionScreen: React.FC<Props> = ({
       {/* FOOTER */}
         <View
           style={{
-            padding: 16,
-
+            paddingTop: 16,
+paddingHorizontal:16,
             backgroundColor: '#FBF7EB',
 
             borderTopRightRadius: 16,

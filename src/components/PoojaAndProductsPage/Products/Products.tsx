@@ -17,24 +17,23 @@ const Products = ({ products, isLoading }: any) => {
     <View style={styles.container}>
       <View
         style={{
-          
           marginTop: 24,
         }}
       >
         <SatoshiText
-            style={{
-              fontSize: 14,
-              paddingLeft:16,
-              color: '#1a1a2e',
-              fontFamily: 'Satoshi-Bold',
-            }}
-          >
-            Intents
-          </SatoshiText>
+          style={{
+            fontSize: 14,
+            paddingLeft: 16,
+            color: '#1a1a2e',
+            fontFamily: 'Satoshi-Bold',
+          }}
+        >
+          Intents
+        </SatoshiText>
         <FlatList
           data={INTENTS}
           horizontal
-          showsHorizontalScrollIndickator={false}
+          showsHorizontalScrollIndicator={false}
           keyExtractor={item => item.id}
           contentContainerStyle={{
             marginTop: 12,
@@ -71,8 +70,9 @@ const Products = ({ products, isLoading }: any) => {
           </View>
         ) : (
           <FlatList
-            data={isLoading ? [1, 2, 3] : products}
-            horizontal
+            data={isLoading ? [1, 2] : products}
+            numColumns={2}
+            scrollEnabled={false}
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item, index) =>
               isLoading ? index.toString() : item._id
@@ -80,13 +80,24 @@ const Products = ({ products, isLoading }: any) => {
             contentContainerStyle={{
               marginTop: 12,
             }}
-            ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
+            columnWrapperStyle={{
+              gap: 12,
+            }}
+            ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
             renderItem={({ item }) => {
               if (isLoading) {
-                return <ProductCardSkeleton />;
+                return (
+                  <View style={{ flex: 1 }}>
+                    <ProductCardSkeleton />
+                  </View>
+                );
               }
 
-              return <ProductCard key={item?._id} item={item} />;
+              return (
+                <View style={{ flex: 1 }}>
+                  <ProductCard key={item?._id} item={item} />
+                </View>
+              );
             }}
           />
         )}

@@ -121,6 +121,7 @@ const OrdersScreen = () => {
         {/* LIST */}
 
         <ScrollView
+          style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -131,7 +132,10 @@ const OrdersScreen = () => {
               progressBackgroundColor="#FBF7EB"
             />
           }
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            !isLoading && orders.length === 0 && styles.emptyContent,
+          ]}
         >
           {/* LOADING */}
 
@@ -169,47 +173,20 @@ const OrdersScreen = () => {
           ) : (
             /* EMPTY */
 
-            <ScrollView
-              style={{
-                flex: 1,
-              }}
-              refreshControl={
-                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-              }
-              contentContainerStyle={{
-                flexGrow: 1,
-              }}
-            >
-              <View
+            <View style={styles.emptyContentInner}>
+              <IconComponent height={124} width={124} />
+
+              <SansText
                 style={{
-                  flexGrow: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  paddingHorizontal: 16,
+                  textAlign: 'center',
+                  fontSize: 16,
+                  color: '#000',
+                  fontFamily: 'Satoshi-Bold',
                 }}
               >
-                <View
-                  style={{
-                    paddingHorizontal: 16,
-                    gap: 24,
-                    paddingVertical: 24,
-                  }}
-                >
-                  <IconComponent height={124} width={124} />
-
-                  <SansText
-                    style={{
-                      textAlign: 'center',
-                      fontSize: 16,
-                      color: '#000',
-                      fontFamily: 'Satoshi-Bold',
-                    }}
-                  >
-                    No Orders Found
-                  </SansText>
-                </View>
-              </View>
-            </ScrollView>
+                No Orders Found
+              </SansText>
+            </View>
           )}
         </ScrollView>
       </ScreenWrapper>
@@ -228,6 +205,28 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
 
     gap: 12,
+  },
+
+  emptyContent: {
+    flexGrow: 1,
+
+    justifyContent: 'center',
+
+    alignItems: 'center',
+
+    paddingTop: 0,
+
+    paddingBottom: 0,
+  },
+
+  emptyContentInner: {
+    alignItems: 'center',
+
+    gap: 24,
+
+    paddingHorizontal: 16,
+
+    paddingVertical: 24,
   },
 
   skeletonCard: {

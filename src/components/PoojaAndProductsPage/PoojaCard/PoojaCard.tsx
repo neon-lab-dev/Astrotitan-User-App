@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Dimensions,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { SatoshiText } from '../../reusable/Text/SatoshiText';
 import { SansText } from '../../reusable/Text/SansText';
 
@@ -21,7 +20,7 @@ type PoojaCardProps = {
     intent?: string;
     basePrice?: number;
     discountedPrice?: number;
-    targetAudience?: string;
+    description?: string;
   };
   onPress?: (item: any) => void;
   onBook?: (item: any) => void;
@@ -34,10 +33,11 @@ const PoojaCard = ({ item, onPress, onBook }: PoojaCardProps) => {
     intent,
     basePrice,
     discountedPrice,
-    targetAudience,
+    description,
   } = item;
 
-  const hasDiscount = discountedPrice && basePrice && discountedPrice < basePrice;
+  const hasDiscount =
+    discountedPrice && basePrice && discountedPrice < basePrice;
   const discountPercentage = hasDiscount
     ? Math.round(((basePrice - discountedPrice) / basePrice) * 100)
     : 0;
@@ -57,59 +57,61 @@ const PoojaCard = ({ item, onPress, onBook }: PoojaCardProps) => {
         />
         {hasDiscount && (
           <View style={styles.discountBadge}>
-            <SansText style={styles.discountText}>-{discountPercentage}%</SansText>
+            <SansText style={styles.discountText}>
+              -{discountPercentage}%
+            </SansText>
           </View>
         )}
       </View>
 
       {/* Right - Content */}
       <View style={styles.contentContainer}>
-        {/* Name */}
-        <SatoshiText style={styles.name} numberOfLines={2}>
+        {/* Title only - top row */}
+        <SatoshiText style={styles.name} numberOfLines={1} ellipsizeMode="tail">
           {name}
         </SatoshiText>
 
-        {/* Intent Tag */}
-        {intent && (
-          <View style={styles.intentTag}>
-            <SansText style={styles.intentTagText}>{intent}</SansText>
-          </View>
-        )}
-
-        {/* Price */}
-        <View style={styles.priceContainer}>
-          {hasDiscount ? (
-            <>
-              <SatoshiText style={styles.discountedPrice}>
-                ₹{discountedPrice?.toFixed(2)}
-              </SatoshiText>
-              <SansText style={styles.basePrice}>
-                ₹{basePrice?.toFixed(2)}
+        {/* Intent + Price row */}
+        <View style={styles.priceRow}>
+          {/* {intent && (
+            <View style={styles.intentTag}>
+              <SansText
+                style={styles.intentTagText}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {intent}
               </SansText>
-            </>
-          ) : (
-            <SatoshiText style={styles.price}>
-              ₹{basePrice?.toFixed(2)}
-            </SatoshiText>
-          )}
+            </View>
+          )} */}
+
+          <View style={styles.priceContainer}>
+            {hasDiscount ? (
+              <>
+                <SatoshiText style={styles.discountedPrice}>
+                  ₹{discountedPrice?.toFixed(2)}
+                </SatoshiText>
+                <SansText style={styles.basePrice}>
+                  ₹{basePrice?.toFixed(2)}
+                </SansText>
+              </>
+            ) : (
+              <SatoshiText style={styles.price}>
+                ₹{basePrice?.toFixed(2)}
+              </SatoshiText>
+            )}
+          </View>
         </View>
 
-        {/* Target Audience & Book Button */}
+        {/* Description */}
         <View style={styles.bottomRow}>
-          {targetAudience && (
-            <View style={styles.audienceContainer}>
-              <Icon name="people-outline" size={12} color="#8E8E93" />
-              <SansText style={styles.audienceText}>{targetAudience}</SansText>
-            </View>
-          )}
-          <TouchableOpacity
-            style={styles.bookButton}
-            onPress={() => onBook?.(item)}
-            activeOpacity={0.7}
+          <SansText
+            numberOfLines={2}
+            ellipsizeMode="tail"
+            style={styles.audienceText}
           >
-            <SansText style={styles.bookButtonText}>Book</SansText>
-            <Icon name="arrow-forward" size={12} color="#FFFFFF" />
-          </TouchableOpacity>
+            {description}
+          </SansText>
         </View>
       </View>
     </TouchableOpacity>
@@ -162,6 +164,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     justifyContent: 'space-between',
+    overflow: 'hidden',
   },
   name: {
     fontSize: 13,
@@ -169,8 +172,15 @@ const styles = StyleSheet.create({
     color: '#1a1a2e',
     lineHeight: 16,
   },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    width: '100%',
+  },
   intentTag: {
-    alignSelf: 'flex-start',
+    flexShrink: 0,
+    maxWidth: 80,
     backgroundColor: 'rgba(212, 175, 55, 0.12)',
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -186,6 +196,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    flexShrink: 1,
+    minWidth: 0,
   },
   price: {
     fontSize: 14,
@@ -203,33 +215,12 @@ const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
   bottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  audienceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
+    width: '100%',
   },
   audienceText: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#8E8E93',
     fontFamily: 'Satoshi-Regular',
-  },
-  bookButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#D4AF37',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
-    gap: 2,
-  },
-  bookButtonText: {
-    fontSize: 10,
-    color: '#FFFFFF',
-    fontFamily: 'Satoshi-Medium',
   },
 });
 

@@ -45,7 +45,7 @@ const SuccessScreen = ({
           {/* Center Content */}
           <View style={styles.centerContent}>
             {/* Image */}
-            <IconComponent width={180} height={180} />
+            <IconComponent width={120} height={120} />
 
             {/* Title */}
             <SatoshiText style={styles.title}>

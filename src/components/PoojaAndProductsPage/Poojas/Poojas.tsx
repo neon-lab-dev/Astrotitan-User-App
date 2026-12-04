@@ -53,8 +53,8 @@ const Poojas = ({
       ) : (
         <FlatList
           data={isLoading ? [1, 2, 3] : poojas}
-          horizontal
-          showsHorizontalScrollIndicator={false}
+          
+          // showsHorizontalScrollIndicator={false}
           keyExtractor={(item, index) =>
             isLoading ? index.toString() : item._id
           }

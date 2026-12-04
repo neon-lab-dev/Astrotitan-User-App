@@ -161,7 +161,8 @@ const styles = StyleSheet.create({
   notesLabel: {
     fontSize: 14,
     color: '#8E8E93',
-    marginBottom: 4,
+    // marginBottom: 4,
+    
   },
   notesValue: {
     fontSize: 14,

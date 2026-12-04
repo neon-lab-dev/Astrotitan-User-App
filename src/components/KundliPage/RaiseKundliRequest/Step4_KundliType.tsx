@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   gridContainer: {
-    paddingBottom: 20,
+    paddingBottom: 0,
   },
   grid: {
     flexDirection: 'row',
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
     fontFamily: 'Satoshi-Medium',
-    marginTop :4,
+    marginTop :6,
   },
   typeLabelActive: {
     color: '#000',

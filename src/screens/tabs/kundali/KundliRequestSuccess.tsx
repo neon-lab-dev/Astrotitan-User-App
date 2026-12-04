@@ -26,7 +26,6 @@ const KundliRequestSuccess = () => {
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          marginTop: 8,
           gap: 6,
         }}
       >

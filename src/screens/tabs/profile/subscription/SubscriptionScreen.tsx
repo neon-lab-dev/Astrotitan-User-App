@@ -491,7 +491,7 @@ const SubscriptionScreen = () => {
         >
           <View
             style={{
-              gap: 22,
+              gap: 16,
             }}
           >
             {subscriptionPlans?.map((plan: SubscriptionPlan) => (

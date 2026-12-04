@@ -6,13 +6,13 @@ import AnimatedScreen from '../../../../components/layout/AnimatedScreen';
 import ScreenWrapper from '../../../../components/layout/ScreenWrapper';
 import ReusableButton from '../../../../components/reusable/ReusableButton/ReusableButton';
 import SkeletonLoader from '../../../../components/reusable/SkeletonLoader/SkeletonLoade';
-import DocumentSearchIcon from '@/assets/icons/visual/document-search.svg';
 import QueryCard from '../../../../components/tabs/profile/queries/QueryCard';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../../navigation/types';
 import { useNavigation } from '@react-navigation/native';
 import AppBar from '../../../../components/reusable/AppBar/AppBar';
 import { SansText } from '../../../../components/reusable/Text/SansText';
+import { ICONS } from '../../../../assets/svg';
 
 const Queries = () => {
   const [refreshing, setRefreshing] = useState(false);
@@ -45,6 +45,8 @@ const Queries = () => {
       setRefreshing(false);
     }
   }, [refetch]);
+
+  const IconComponent = ICONS.NoRecords;
 
   return (
     <AnimatedScreen>
@@ -202,7 +204,7 @@ const Queries = () => {
                     paddingVertical: 24,
                   }}
                 >
-                  <DocumentSearchIcon height={124} width={124} />
+                  <IconComponent height={124} width={124} />
 
                   <SansText
                     style={{

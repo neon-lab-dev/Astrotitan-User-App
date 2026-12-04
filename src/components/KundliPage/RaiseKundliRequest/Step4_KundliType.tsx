@@ -5,6 +5,7 @@ import { Control } from 'react-hook-form';
 import { SatoshiText } from '../../reusable/Text/SatoshiText';
 import { SansText } from '../../reusable/Text/SansText';
 import { KundliFormData, TKundliType } from './types';
+import { ICONS } from '../../../assets/svg';
 
 type Props = {
   control: Control<KundliFormData>;
@@ -12,22 +13,30 @@ type Props = {
   setValue: any;
 };
 
-const kundliTypes: { label: string; value: TKundliType; icon: string }[] = [
-  { label: 'Birth Chart', value: 'birthChart', icon: '🌟' },
-  { label: 'Compatibility', value: 'compatibility', icon: '💑' },
-  { label: 'Career', value: 'career', icon: '💼' },
-  { label: 'Marriage', value: 'marriage', icon: '💒' },
-  { label: 'Yearly', value: 'yearly', icon: '📅' },
-  { label: 'Love', value: 'love', icon: '❤️' },
-  { label: 'Health', value: 'health', icon: '🏥' },
-  { label: 'Finance', value: 'finance', icon: '💰' },
-  { label: 'Education', value: 'education', icon: '📚' },
-  { label: 'Business', value: 'business', icon: '🏢' },
-  { label: 'Child', value: 'child', icon: '👶' },
-  { label: 'Foreign Travel', value: 'foreignTravel', icon: '✈️' },
-  { label: 'Property', value: 'property', icon: '🏠' },
-  { label: 'Dosha Analysis', value: 'doshaAnalysis', icon: '🔮' },
-  { label: 'Gemstone', value: 'gemstone', icon: '💎' },
+const kundliTypes: { label: string; value: TKundliType; icon: any }[] = [
+  { label: 'Birth Chart', value: 'birthChart', icon: ICONS.birthChart },
+  { label: 'Compatibility', value: 'compatibility', icon: ICONS.compatibility },
+  { label: 'Career', value: 'career', icon: ICONS.career },
+  { label: 'Marriage', value: 'marriage', icon: ICONS.marriage },
+  { label: 'Yearly', value: 'yearly', icon: ICONS.yearly },
+  { label: 'Love', value: 'love', icon: ICONS.love },
+  { label: 'Health', value: 'health', icon: ICONS.health },
+  { label: 'Finance', value: 'finance', icon: ICONS.finance },
+  { label: 'Education', value: 'education', icon: ICONS.education },
+  { label: 'Business', value: 'business', icon: ICONS.business },
+  { label: 'Child', value: 'child', icon: ICONS.child },
+  {
+    label: 'Foreign Travel',
+    value: 'foreignTravel',
+    icon: ICONS.foreignTravel,
+  },
+  { label: 'Property', value: 'property', icon: ICONS.property },
+  {
+    label: 'Dosha Analysis',
+    value: 'doshaAnalysis',
+    icon: ICONS.doshaAnalysis,
+  },
+  { label: 'Gemstone', value: 'gemstone', icon: ICONS.gemstone },
 ];
 
 const Step4_KundliType = ({ watch, setValue }: Props) => {
@@ -42,13 +51,14 @@ const Step4_KundliType = ({ watch, setValue }: Props) => {
         </SansText>
       </View>
 
-      <ScrollView 
+      <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.gridContainer}
       >
         <View style={styles.grid}>
-          {kundliTypes.map((type) => (
-            <TouchableOpacity
+          {kundliTypes.map(type => {
+            const IconComponent = type.icon;
+            return <TouchableOpacity
               key={type.value}
               style={[
                 styles.typeOption,
@@ -57,7 +67,7 @@ const Step4_KundliType = ({ watch, setValue }: Props) => {
               onPress={() => setValue('kundliType', type.value)}
               activeOpacity={0.7}
             >
-              <SansText style={styles.typeIcon}>{type.icon}</SansText>
+              <IconComponent width={24} height={24} />
               <SansText
                 style={[
                   styles.typeLabel,
@@ -68,7 +78,7 @@ const Step4_KundliType = ({ watch, setValue }: Props) => {
                 {type.label}
               </SansText>
             </TouchableOpacity>
-          ))}
+          })}
         </View>
       </ScrollView>
     </View>
@@ -114,18 +124,16 @@ const styles = StyleSheet.create({
     borderColor: '#D4AF37',
     backgroundColor: 'rgba(212, 175, 55, 0.06)',
   },
-  typeIcon: {
-    fontSize: 24,
-    marginBottom: 4,
-  },
   typeLabel: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#666',
     textAlign: 'center',
     fontFamily: 'Satoshi-Medium',
+    marginTop :4,
   },
   typeLabelActive: {
-    color: '#D4AF37',
+    color: '#000',
+    fontFamily: 'Satoshi-Bold',
   },
 });
 

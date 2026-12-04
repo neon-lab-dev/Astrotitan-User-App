@@ -1,26 +1,18 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, {
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useMemo, useState } from 'react';
 
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
-import SkeletonLoader from "../../../../components/reusable/SkeletonLoader/SkeletonLoade";
-import AnimatedScreen from "../../../../components/layout/AnimatedScreen";
-import ScreenWrapper from "../../../../components/layout/ScreenWrapper";
-import { SansText } from "../../../../components/reusable/Text/SansText";
-import OrderCard from "../../../../components/tabs/ecommerce/orders/OrderCard/OrderCard";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../../../../navigation/types";
-import { useNavigation } from "@react-navigation/native";
-import { useGetMyProductOrdersQuery } from "../../../../redux/features/orders/orderApi";
-import AppBar from "../../../../components/reusable/AppBar/AppBar";
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import SkeletonLoader from '../../../../components/reusable/SkeletonLoader/SkeletonLoade';
+import AnimatedScreen from '../../../../components/layout/AnimatedScreen';
+import ScreenWrapper from '../../../../components/layout/ScreenWrapper';
+import { SansText } from '../../../../components/reusable/Text/SansText';
+import OrderCard from '../../../../components/tabs/ecommerce/orders/OrderCard/OrderCard';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../../../navigation/types';
+import { useNavigation } from '@react-navigation/native';
+import { useGetMyProductOrdersQuery } from '../../../../redux/features/orders/orderApi';
+import AppBar from '../../../../components/reusable/AppBar/AppBar';
+import { ICONS } from '../../../../assets/svg';
 
 /* ---------------- ORDER CARD SKELETON ---------------- */
 
@@ -29,30 +21,19 @@ const OrderCardSkeleton = () => {
     <View style={styles.skeletonCard}>
       {/* IMAGE */}
 
-      <SkeletonLoader
-        width={88}
-        height={88}
-        borderRadius={16}
-        array={[1]}
-      />
+      <SkeletonLoader width={88} height={88} borderRadius={16} array={[1]} />
 
       {/* RIGHT */}
 
       <View
         style={{
           flex: 1,
-          justifyContent:
-            "space-between",
+          justifyContent: 'space-between',
         }}
       >
         {/* TITLE */}
 
-        <SkeletonLoader
-          width="82%"
-          height={18}
-          borderRadius={8}
-          array={[1]}
-        />
+        <SkeletonLoader width="82%" height={18} borderRadius={8} array={[1]} />
 
         {/* STATUS */}
 
@@ -65,12 +46,7 @@ const OrderCardSkeleton = () => {
 
         {/* DATE */}
 
-        <SkeletonLoader
-          width="48%"
-          height={14}
-          borderRadius={6}
-          array={[1]}
-        />
+        <SkeletonLoader width="48%" height={14} borderRadius={6} array={[1]} />
       </View>
     </View>
   );
@@ -80,8 +56,7 @@ const OrdersScreen = () => {
   type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
   const navigation = useNavigation<NavigationProp>();
-  const [refreshing, setRefreshing] =
-    useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   /* ---------------- API ---------------- */
 
@@ -91,43 +66,29 @@ const OrdersScreen = () => {
     isFetching,
     isError,
     refetch,
-  } = useGetMyProductOrdersQuery({
-  });
+  } = useGetMyProductOrdersQuery({});
 
   /* ---------------- DATA ---------------- */
 
   const orders = useMemo(
-    () =>
-      ordersResponse?.data
-        ?.orders || [],
-    [ordersResponse]
+    () => ordersResponse?.data?.orders || [],
+    [ordersResponse],
   );
-  console.log(orders)
+  console.log(orders);
 
-  const onRefresh =
-    useCallback(
-      async () => {
-        try {
-          setRefreshing(
-            true
-          );
+  const onRefresh = useCallback(async () => {
+    try {
+      setRefreshing(true);
 
-          await refetch();
-        } catch (
-        error
-        ) {
-          console.log(
-            "REFRESH ERROR:",
-            error
-          );
-        } finally {
-          setRefreshing(
-            false
-          );
-        }
-      },
-      [refetch]
-    );
+      await refetch();
+    } catch (error) {
+      console.log('REFRESH ERROR:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetch]);
+
+  const IconComponent = ICONS.NoRecords;
 
   /* ---------------- ERROR ---------------- */
 
@@ -139,17 +100,12 @@ const OrdersScreen = () => {
             style={{
               flex: 1,
 
-              justifyContent:
-                "center",
+              justifyContent: 'center',
 
-              alignItems:
-                "center",
+              alignItems: 'center',
             }}
           >
-            <SansText>
-              Failed to load
-              orders
-            </SansText>
+            <SansText>Failed to load orders</SansText>
           </View>
         </ScreenWrapper>
       </AnimatedScreen>
@@ -165,43 +121,27 @@ const OrdersScreen = () => {
         {/* LIST */}
 
         <ScrollView
-          showsVerticalScrollIndicator={
-            false
-          }
+          showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
-              refreshing={
-                refreshing ||
-                isFetching
-              }
-              onRefresh={
-                onRefresh
-              }
+              refreshing={refreshing || isFetching}
+              onRefresh={onRefresh}
               tintColor="#D4AF37"
-              colors={[
-                "#D4AF37",
-              ]}
+              colors={['#D4AF37']}
               progressBackgroundColor="#FBF7EB"
             />
           }
-          contentContainerStyle={
-            styles.content
-          }
+          contentContainerStyle={styles.content}
         >
           {/* LOADING */}
 
           {isLoading ? (
             <>
-              {[1, 2, 3, 4].map(
-                (item) => (
-                  <OrderCardSkeleton
-                    key={item}
-                  />
-                )
-              )}
+              {[1, 2, 3, 4].map(item => (
+                <OrderCardSkeleton key={item} />
+              ))}
             </>
-          ) : orders.length >
-            0 ? (
+          ) : orders.length > 0 ? (
             <>
               {orders.map((item: any) => {
                 const firstItem = item?.orderedItems?.[0];
@@ -209,16 +149,16 @@ const OrdersScreen = () => {
                 return (
                   <OrderCard
                     key={item._id}
-                    title={firstItem?.name || "Order"}
+                    title={firstItem?.name || 'Order'}
                     image={firstItem?.productId?.imageUrls?.[0]}
-                    status={item.status || "pending"}
-                    date={new Date(item.createdAt).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
+                    status={item.status || 'pending'}
+                    date={new Date(item.createdAt).toLocaleDateString('en-IN', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
                     })}
                     onPress={() => {
-                      navigation.navigate("OrdersDetails", {
+                      navigation.navigate('OrdersDetails', {
                         order: JSON.stringify(item),
                       });
                     }}
@@ -229,25 +169,47 @@ const OrdersScreen = () => {
           ) : (
             /* EMPTY */
 
-            <View
+            <ScrollView
               style={{
-                paddingTop: 100,
-
-                alignItems:
-                  "center",
+                flex: 1,
+              }}
+              refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+              }
+              contentContainerStyle={{
+                flexGrow: 1,
               }}
             >
-              <SansText
+              <View
                 style={{
-                  fontSize: 16,
-
-                  color:
-                    "#777",
+                  flexGrow: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  paddingHorizontal: 16,
                 }}
               >
-                No orders found
-              </SansText>
-            </View>
+                <View
+                  style={{
+                    paddingHorizontal: 16,
+                    gap: 24,
+                    paddingVertical: 24,
+                  }}
+                >
+                  <IconComponent height={124} width={124} />
+
+                  <SansText
+                    style={{
+                      textAlign: 'center',
+                      fontSize: 16,
+                      color: '#000',
+                      fontFamily: 'Satoshi-Bold',
+                    }}
+                  >
+                    No Orders Found
+                  </SansText>
+                </View>
+              </View>
+            </ScrollView>
           )}
         </ScrollView>
       </ScreenWrapper>
@@ -269,18 +231,17 @@ const styles = StyleSheet.create({
   },
 
   skeletonCard: {
-    backgroundColor:
-      "#FBF7EB",
+    backgroundColor: '#FBF7EB',
 
     borderWidth: 1,
 
-    borderColor: "#D4AF37",
+    borderColor: '#D4AF37',
 
     borderRadius: 18,
 
     padding: 14,
 
-    flexDirection: "row",
+    flexDirection: 'row',
 
     gap: 14,
   },

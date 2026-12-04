@@ -39,6 +39,7 @@ import RemoveIcon from "@/assets/icons/actions/remove.svg";
 import CartIcon from "@/assets/icons/navigation/cart.svg";
 import CallIcon from "@/assets/icons/visual/call.svg";
 import DocumentSearchIcon from "@/assets/icons/visual/document-search.svg";
+import NoRecords from "@/assets/icons/visual/no-records.svg";
 import FileVerifiedIcon from "@/assets/icons/visual/file-verified.svg";
 import BookIcon from "@/assets/icons/visual/intent/book.svg";
 import BriefcaseIcon from "@/assets/icons/visual/intent/briefcase.svg";
@@ -49,6 +50,7 @@ import WellnessIcon from "@/assets/icons/visual/intent/wellness.svg";
 import MedalFirstIcon from "@/assets/icons/visual/medal-first-place.svg";
 import StarIcon from "@/assets/icons/visual/star.svg";
 import TickIcon from "@/assets/icons/visual/tick.svg";
+import SuccessTick from "@/assets/icons/visual/Success.svg";
 import UserIcon from "@/assets/icons/visual/user-circle.svg";
 import ValidationIcon from "@/assets/icons/visual/validation.svg";
 import SentIcon from "@/assets/icons/actions/sent.svg";
@@ -67,6 +69,28 @@ import MuteWhite from "@/assets/icons/actions/mute-white.svg";
 import MuteRed from "@/assets/icons/actions/mute-red.svg";
 import VideoCallRed from "@/assets/icons/actions/video-call-red.svg";
 import VideoCallWhite from "@/assets/icons/actions/video-call-white.svg";
+
+
+
+import BirthChart from "@/assets/icons/visual/Birth-Chart.svg";
+import Business from "@/assets/icons/visual/Business.svg";
+import Career from "@/assets/icons/visual/Career.svg";
+import CartDefault from "@/assets/icons/visual/Cart-default.svg";
+import Child from "@/assets/icons/visual/Child.svg";
+import Compatibility from "@/assets/icons/visual/Compatibility.svg";
+import DoshaAnalysis from "@/assets/icons/visual/Dosha-Analysis.svg";
+import Education from "@/assets/icons/visual/Education.svg";
+import Finance from "@/assets/icons/visual/Finance.svg";
+import ForeignTravel from "@/assets/icons/visual/Foreign-Travel.svg";
+import Gemstone from "@/assets/icons/visual/Gemstone.svg";
+import Health from "@/assets/icons/visual/Health.svg";
+import KundaliActive from "@/assets/icons/visual/Kundali-Active.svg";
+import KundaliDefault from "@/assets/icons/visual/Kundali-default.svg";
+import Love from "@/assets/icons/visual/Love.svg";
+import Marriage from "@/assets/icons/visual/Marriage.svg";
+import NotificationDefault from "@/assets/icons/visual/Notification-default.svg";
+import Property from "@/assets/icons/visual/Property.svg";
+import Yearly from "@/assets/icons/visual/Yearly.svg";
 
 export const ICONS = {
   homeActive: HomeActive,
@@ -101,6 +125,7 @@ export const ICONS = {
   WellnessIcon: WellnessIcon,
   HeartIcon: HeartIcon,
   TickIcon: TickIcon,
+  SuccessTick: SuccessTick,
   FilterIcon: FilterIcon,
   DashboardCircleIcon: DashboardCircleIcon,
   CancelIcon: CancelIcon,
@@ -113,6 +138,7 @@ export const ICONS = {
   ValidationIcon: ValidationIcon,
   HelpIcon: HelpIcon,
   DocumentSearchIcon: DocumentSearchIcon,
+  NoRecords: NoRecords,
   UserIcon: UserIcon,
   SentIcon: SentIcon,
   AnalyzeKundli: AnalyzeKundli,
@@ -129,7 +155,27 @@ export const ICONS = {
   MuteWhite: MuteWhite,
   MuteRed: MuteRed,
   VideoCallRed: VideoCallRed,
-  VideoCallWhite: VideoCallWhite
+  VideoCallWhite: VideoCallWhite,
+
+  birthChart: BirthChart,
+  business: Business,
+  career: Career,
+  cartDefault: CartDefault,
+  child: Child,
+  compatibility: Compatibility,
+  doshaAnalysis: DoshaAnalysis,
+  education: Education,
+  finance: Finance,
+  foreignTravel: ForeignTravel,
+  gemstone: Gemstone,
+  health: Health,
+  kundaliActive: KundaliActive,
+  kundaliDefault: KundaliDefault,
+  love: Love,
+  marriage: Marriage,
+  notificationDefault: NotificationDefault,
+  property: Property,
+  yearly: Yearly,
 };
 
 export type IconName = keyof typeof ICONS;

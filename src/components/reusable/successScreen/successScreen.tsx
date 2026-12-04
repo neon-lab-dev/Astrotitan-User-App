@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Image,
   StyleSheet,
   View,
 } from 'react-native';
@@ -10,6 +9,7 @@ import AnimatedScreen from '../../layout/AnimatedScreen';
 import ScreenWrapper from '../../layout/ScreenWrapper';
 import {SansText} from '../Text/SansText';
 import {SatoshiText} from '../Text/SatoshiText';
+import { ICONS } from '../../../assets/svg';
 
 type ButtonItem = {
   title: string;
@@ -28,10 +28,11 @@ type Props = {
 const SuccessScreen = ({
   title,
   description,
-  image,
   children,
   buttons = [],
 }: Props) => {
+
+  const IconComponent = ICONS.SuccessTick;
 
   return (
     <AnimatedScreen>
@@ -44,13 +45,7 @@ const SuccessScreen = ({
           {/* Center Content */}
           <View style={styles.centerContent}>
             {/* Image */}
-            <Image
-              source={
-                image ||
-                require('@/assets/images/tick.png')
-              }
-              style={styles.image}
-            />  
+            <IconComponent width={180} height={180} />
 
             {/* Title */}
             <SatoshiText style={styles.title}>
@@ -102,12 +97,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     gap: 16,
-  },
-
-  image: {
-    width: 180,
-    height: 180,
-
   },
 
   title: {

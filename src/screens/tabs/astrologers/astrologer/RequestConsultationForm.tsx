@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react-native/no-inline-styles */
 
 import BookIcon from '@/assets/icons/visual/intent/book.svg';
@@ -8,7 +9,7 @@ import TieIcon from '@/assets/icons/visual/intent/tie.svg';
 import WellnessIcon from '@/assets/icons/visual/intent/wellness.svg';
 import ChatIcon from '@/assets/icons/actions/bubble-chat.svg';
 import CallIcon from '@/assets/icons/visual/call.svg';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -52,17 +53,46 @@ const MONTHS = [
 const CURRENT_YEAR = new Date().getFullYear();
 const MIN_YEAR = CURRENT_YEAR - 100;
 
-// Newest first — natural scroll for date pickers
 const YEARS = Array.from(
   { length: CURRENT_YEAR - MIN_YEAR + 1 },
   (_, i) => String(CURRENT_YEAR - i),
 );
 
-/** Number of days in a given (1-based) month + year */
 const getDaysInMonth = (month: number, year: number) =>
   new Date(year, month, 0).getDate();
 
+const isValidDate = (d: unknown): d is Date =>
+  d instanceof Date && !isNaN(d.getTime());
+
 type DatePickerType = 'day' | 'month' | 'year' | null;
+
+/* ==================================================
+   STATIC OPTION ARRAYS — hoisted so their identity
+   never changes between renders (prevents child
+   effects from re-firing)
+================================================== */
+
+const MODE_OPTIONS = [
+  { label: 'Schedule a Call', value: 'call', icon: CallIcon },
+  { label: 'Schedule a Chat', value: 'chat', icon: ChatIcon },
+];
+
+const GUIDANCE_OPTIONS = [
+  { label: 'Wealth & Finance', value: 'Wealth & Finance', icon: TieIcon },
+  { label: 'Education', value: 'Education', icon: BookIcon },
+  { label: 'Marriage', value: 'marriage', icon: MarriageIcon },
+  {
+    label: 'Health & Wellness',
+    value: 'Health & Wellness',
+    icon: WellnessIcon,
+  },
+  { label: 'Career Growth', value: 'Career Growth', icon: BriefcaseIcon },
+  {
+    label: 'Love & Relationship',
+    value: 'Love & Relationship',
+    icon: HeartIcon,
+  },
+];
 
 const RequestConsultationForm = () => {
   const route = useRoute<any>();
@@ -86,21 +116,21 @@ const RequestConsultationForm = () => {
   const [bookConsultation, { isLoading }] = useBookConsultationMutation();
 
   // CONSULTATION STATE
-
   const [method, setMethod] = useState<string>(savedMode || '');
-
   const [requestMessage, setRequestMessage] = useState<string>(
     savedRequestMessage || '',
   );
 
-  // DATE STATE
+  // DATE STATE — single source of truth
+  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  });
 
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-
-  // DROPDOWN PICKER STATE (replaces native DateTimePicker)
+  // DROPDOWN PICKER STATE
   const [showDatePicker, setShowDatePicker] = useState<DatePickerType>(null);
 
-  // DD / MM / YYYY chip state (mirrors `selectedDate`)
+  // DD / MM / YYYY chip state
   const [selectedDay, setSelectedDay] = useState<string>(
     String(new Date().getDate()).padStart(2, '0'),
   );
@@ -112,19 +142,19 @@ const RequestConsultationForm = () => {
   );
 
   // SLOT STATE
-
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
-
   const [bookedSlotId, setBookedSlotId] = useState<string | null>(null);
 
-  // FORMAT DATE
-
-  const formattedDate = `${selectedDate.getFullYear()}-${String(
-    selectedDate.getMonth() + 1,
-  ).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
+  // FORMAT DATE (guarded)
+  const formattedDate = useMemo(() => {
+    const d = isValidDate(selectedDate) ? selectedDate : new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(
+      2,
+      '0',
+    )}-${String(d.getDate()).padStart(2, '0')}`;
+  }, [selectedDate]);
 
   // GET AVAILABLE SLOTS
-
   const {
     data,
     isLoading: isSlotsLoading,
@@ -142,14 +172,12 @@ const RequestConsultationForm = () => {
   const slots = data?.data?.slots || [];
 
   // CLEAR SLOT WHEN DATE CHANGES
-
   useEffect(() => {
     setSelectedSlotId(null);
     setBookedSlotId(null);
   }, [selectedDate]);
 
   // WHEN METHOD CHANGES
-
   useEffect(() => {
     if (savedMode) {
       setMethod(savedMode);
@@ -157,12 +185,12 @@ const RequestConsultationForm = () => {
   }, [savedMode]);
 
   /* ==================================================
-     DAYS LIST (depends on month + year)
+     DAYS LIST
   ================================================== */
 
   const days = useMemo(() => {
-    const month = parseInt(selectedMonth) || 1;
-    const year = parseInt(selectedYear) || CURRENT_YEAR;
+    const month = parseInt(selectedMonth, 10) || 1;
+    const year = parseInt(selectedYear, 10) || CURRENT_YEAR;
     const total = getDaysInMonth(month, year);
     return Array.from({ length: total }, (_, i) =>
       String(i + 1).padStart(2, '0'),
@@ -170,67 +198,73 @@ const RequestConsultationForm = () => {
   }, [selectedMonth, selectedYear]);
 
   /* ==================================================
-     SYNC: selectedDate -> chips
+     ATOMIC DATE UPDATER — no effects, no loops
   ================================================== */
 
-  useEffect(() => {
-    setSelectedDay(String(selectedDate.getDate()).padStart(2, '0'));
-    setSelectedMonth(String(selectedDate.getMonth() + 1));
-    setSelectedYear(String(selectedDate.getFullYear()));
-  }, [selectedDate]);
+  const updateDateParts = useCallback(
+    (parts: { day?: string; month?: string; year?: string }) => {
+      setSelectedDay(prevDay => {
+        setSelectedMonth(prevMonth => {
+          setSelectedYear(prevYear => {
+            const nextDay = parts.day ?? prevDay;
+            const nextMonth = parts.month ?? prevMonth;
+            const nextYear = parts.year ?? prevYear;
 
-  /* ==================================================
-     SYNC: chips -> selectedDate
-  ================================================== */
+            const month = parseInt(nextMonth, 10);
+            const year = parseInt(nextYear, 10);
 
-  useEffect(() => {
-    if (!selectedDay || !selectedMonth || !selectedYear) return;
+            if (!Number.isFinite(month) || month < 1 || month > 12) {
+              return prevYear;
+            }
+            if (!Number.isFinite(year) || year < MIN_YEAR || year > CURRENT_YEAR) {
+              return prevYear;
+            }
 
-    const day = parseInt(selectedDay);
-    const month = parseInt(selectedMonth);
-    const year = parseInt(selectedYear);
-    const maxDay = getDaysInMonth(month, year);
+            const maxDay = getDaysInMonth(month, year);
+            let day = parseInt(nextDay, 10);
+            if (!Number.isFinite(day) || day < 1) day = 1;
+            if (day > maxDay) day = maxDay;
 
-    if (day > maxDay) {
-      // Clamp if month/year changed to something shorter (e.g. 31 -> Feb)
-      setSelectedDay(String(maxDay).padStart(2, '0'));
-      return;
-    }
-
-    const next = new Date(year, month - 1, day);
-
-    // Only update if the date actually changed, to avoid re-triggering
-    if (
-      next.getFullYear() !== selectedDate.getFullYear() ||
-      next.getMonth() !== selectedDate.getMonth() ||
-      next.getDate() !== selectedDate.getDate()
-    ) {
-      setSelectedDate(next);
-    }
-  }, [selectedDay, selectedMonth, selectedYear]);
+            setSelectedDate(new Date(year, month - 1, day));
+            return String(year);
+          });
+          return parts.month ?? prevMonth;
+        });
+        return parts.day ?? prevDay;
+      });
+    },
+    [],
+  );
 
   /* ==================================================
      DATE DROPDOWN HANDLERS
   ================================================== */
 
-  const handleDaySelect = (day: string) => {
-    setSelectedDay(day);
-    setShowDatePicker(null);
-    // Auto-advance to Month
-    setTimeout(() => setShowDatePicker('month'), 200);
-  };
+  const handleDaySelect = useCallback(
+    (day: string) => {
+      updateDateParts({ day });
+      setShowDatePicker(null);
+      setTimeout(() => setShowDatePicker('month'), 200);
+    },
+    [updateDateParts],
+  );
 
-  const handleMonthSelect = (month1Based: string) => {
-    setSelectedMonth(month1Based);
-    setShowDatePicker(null);
-    // Auto-advance to Year
-    setTimeout(() => setShowDatePicker('year'), 200);
-  };
+  const handleMonthSelect = useCallback(
+    (month1Based: string) => {
+      updateDateParts({ month: month1Based });
+      setShowDatePicker(null);
+      setTimeout(() => setShowDatePicker('year'), 200);
+    },
+    [updateDateParts],
+  );
 
-  const handleYearSelect = (year: string) => {
-    setSelectedYear(year);
-    setShowDatePicker(null);
-  };
+  const handleYearSelect = useCallback(
+    (year: string) => {
+      updateDateParts({ year });
+      setShowDatePicker(null);
+    },
+    [updateDateParts],
+  );
 
   const getDatePickerTitle = () => {
     switch (showDatePicker) {
@@ -275,488 +309,354 @@ const RequestConsultationForm = () => {
   };
 
   /* ==================================================
-     FINAL SUBMIT
+     FINAL SUBMIT — memoized
   ================================================== */
 
-  const handleFinalSubmit = async (formData: any) => {
-    try {
-      const payload: any = {
-        astrologer: astrologerId,
-        method: formData.mode,
-        consultationFor: formData.guidance,
-        requestMessage: formData.requestMessage || '',
-      };
+  const handleFinalSubmit = useCallback(
+    async (formData: any) => {
+      try {
+        const payload: any = {
+          astrologer: astrologerId,
+          method: formData.mode,
+          consultationFor: formData.guidance,
+          requestMessage: formData.requestMessage || '',
+        };
 
-      if (formData.mode === 'call') {
-        if (!selectedSlotId) {
-          Alert.alert('Select a slot', 'Please select an available time slot.');
+        if (formData.mode === 'call') {
+          if (!selectedSlotId) {
+            Alert.alert(
+              'Select a slot',
+              'Please select an available time slot.',
+            );
+            return;
+          }
 
-          return;
+          if (!bookedSlotId) {
+            Alert.alert(
+              'Slot unavailable',
+              'The selected slot is no longer available.',
+            );
+            return;
+          }
+
+          payload.bookedSlotId = selectedSlotId;
+          payload.slotId = bookedSlotId;
         }
 
-        if (!bookedSlotId) {
-          Alert.alert(
-            'Slot unavailable',
-            'The selected slot is no longer available.',
-          );
+        console.log('BOOK CONSULTATION PAYLOAD:', payload);
 
-          return;
-        }
+        const response = await bookConsultation(payload).unwrap();
+        console.log('BOOK CONSULTATION RESPONSE:', response);
 
-        payload.bookedSlotId = selectedSlotId;
-
-        payload.slotId = bookedSlotId;
+        navigation.reset({
+          index: 1,
+          routes: [
+            { name: 'AstrologerScreen' },
+            { name: 'RequestedFormCompleted' },
+          ],
+        });
+      } catch (error: any) {
+        console.log('Booking Failed:', error);
+        Alert.alert(
+          'Error',
+          error?.data?.message ||
+            'Something went wrong while booking the consultation.',
+        );
       }
-
-      console.log('BOOK CONSULTATION PAYLOAD:', payload);
-
-      const response = await bookConsultation(payload).unwrap();
-
-      console.log('BOOK CONSULTATION RESPONSE:', response);
-
-      navigation.reset({
-        index: 1,
-
-        routes: [
-          {
-            name: 'AstrologerScreen',
-          },
-          {
-            name: 'RequestedFormCompleted',
-          },
-        ],
-      });
-    } catch (error: any) {
-      console.log('Booking Failed:', error);
-
-      Alert.alert(
-        'Error',
-        error?.data?.message ||
-          'Something went wrong while booking the consultation.',
-      );
-    }
-  };
-
-  // QUESTIONS
-  const questions = [
-    // ==================================================
-    // STEP 1
-    // ==================================================
-
-    {
-      key: 'mode',
-      initialValue: savedMode || '',
-      text: 'Consult Astrologer',
-      description: 'This helps us generate more accurate insights.',
-
-      render: ({ value, setValue }: any) => (
-        <View
-          style={{
-            marginTop: 24,
-          }}
-        >
-          <SelectableOptions
-            options={[
-              {
-                label: 'Call',
-                value: 'call',
-                icon: CallIcon,
-              },
-              {
-                label: 'Chat',
-                value: 'chat',
-                icon: ChatIcon,
-              },
-            ]}
-            value={value}
-            onChange={(newValue: string) => {
-              setMethod(newValue);
-
-              setValue(newValue);
-
-              /*
-               * If user changes from CALL to CHAT,
-               * remove any previously selected slot.
-               */
-              if (newValue !== 'call') {
-                setSelectedSlotId(null);
-
-                setBookedSlotId(null);
-              }
-            }}
-          />
-        </View>
-      ),
-
-      validate: (value: string) => !!value,
     },
+    [astrologerId, selectedSlotId, bookedSlotId, bookConsultation, navigation],
+  );
 
-    // ==================================================
-    // STEP 2
-    // ==================================================
+  /* ==================================================
+     QUESTIONS — built with useMemo so render/validate
+     identities are stable per state change.
+     NOTE: still includes inline closures, but they only
+     change when their captured state changes.
+  ================================================== */
 
-    {
-      key: 'guidance',
+  const questions = useMemo(
+    () => [
+      // STEP 1
+      {
+        key: 'mode',
+        initialValue: savedMode || '',
+        text: 'Consult Astrologer',
+        description: 'Please select your preferred consultation method.',
 
-      initialValue: savedGuidance || [],
+        render: ({ value, setValue }: any) => (
+          <View style={{ marginTop: 24 }}>
+            <SelectableOptions
+              options={MODE_OPTIONS}
+              value={value}
+              onChange={(newValue: string) => {
+                setMethod(newValue);
+                setValue(newValue);
+                if (newValue !== 'call') {
+                  setSelectedSlotId(null);
+                  setBookedSlotId(null);
+                }
+              }}
+            />
+          </View>
+        ),
 
-      text: 'What would you like guidance on?',
+        validate: (value: string) => !!value,
+      },
 
-      description: 'Select your primary focus areas.',
+      // STEP 2
+      {
+        key: 'guidance',
+        initialValue: savedGuidance || [],
+        text: 'What would you like guidance on?',
+        description: 'Select your primary focus areas.',
 
-      render: ({ value, setValue }: any) => (
-        <View
-          style={{
-            marginTop: 24,
-          }}
-        >
-          <SelectableOptions
-            options={[
-              {
-                label: 'Wealth & Finance',
-                value: 'Wealth & Finance',
-                icon: TieIcon,
-              },
+        render: ({ value, setValue }: any) => (
+          <View style={{ marginTop: 24 }}>
+            <SelectableOptions
+              options={GUIDANCE_OPTIONS}
+              value={value}
+              onChange={setValue}
+            />
+          </View>
+        ),
 
-              {
-                label: 'Education',
-                value: 'Education',
-                icon: BookIcon,
-              },
+        validate: (value: any) =>
+          Array.isArray(value) ? value.length > 0 : !!value,
+      },
 
-              {
-                label: 'Marriage',
-                value: 'marriage',
-                icon: MarriageIcon,
-              },
+      // STEP 3
+      {
+        key: 'requestMessage',
+        initialValue: savedRequestMessage || '',
+        text: 'Tell us more about your consultation',
+        description: 'Share the reason or question you would like guidance on.',
 
-              {
-                label: 'Health & Wellness',
-                value: 'Health & Wellness',
-                icon: WellnessIcon,
-              },
+        render: ({ value, setValue }: any) => (
+          <View style={{ marginTop: 24 }}>
+            <AppInput
+              label="Share your concern"
+              value={typeof value === 'string' ? value : ''}
+              onChangeText={(text: string) => {
+                setValue(text);
+                setRequestMessage(text);
+              }}
+              placeholder="Tell the astrologer about your concern."
+              placeholderTextColor="#999"
+              multiline
+              numberOfLines={4}
+              style={{
+                height: 100,
+                textAlignVertical: 'top',
+              }}
+            />
 
-              {
-                label: 'Career Growth',
-                value: 'Career Growth',
-                icon: BriefcaseIcon,
-              },
-
-              {
-                label: 'Love & Relationship',
-                value: 'Love & Relationship',
-                icon: HeartIcon,
-              },
-            ]}
-            value={value}
-            onChange={setValue}
-          />
-        </View>
-      ),
-
-      validate: (value: any) =>
-        Array.isArray(value) ? value.length > 0 : !!value,
-    },
-
-    // ==================================================
-    // STEP 3
-    // ==================================================
-
-    {
-      key: 'requestMessage',
-
-      initialValue: savedRequestMessage || '',
-
-      text: 'Tell us more about your consultation',
-
-      description: 'Share the reason or question you would like guidance on.',
-
-      render: ({ value, setValue }: any) => (
-        <View
-          style={{
-            marginTop: 24,
-          }}
-        >
-          <AppInput
-            label="Share your concern"
-            value={typeof value === 'string' ? value : ''}
-            onChangeText={(text: string) => {
-              setValue(text);
-              setRequestMessage(text);
-            }}
-            placeholder="Tell the astrologer about your concern."
-            placeholderTextColor="#999"
-            multiline
-            numberOfLines={4}
-            style={{
-              height: 100,
-              textAlignVertical: 'top',
-            }}
-          />
-
-          {/* ==================================================
-              CALL ONLY
-              DATE + SLOT
-          ================================================== */}
-
-          {method === 'call' && (
-            <>
-              {/* ==============================
-                  DATE
-              ============================== */}
-
-              <SansText
-                style={{
-                  marginBottom: 10,
-                  marginTop: 10,
-
-                  fontSize: 14,
-                  color: '#0D0D0D',
-                  lineHeight: 26,
-                }}
-              >
-                Select Date
-              </SansText>
-
-              {/* DD / Month / YYYY dropdown row */}
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 8,
-                  marginBottom: 20,
-                }}
-              >
-                <TouchableOpacity
-                  onPress={() => setShowDatePicker('day')}
-                  activeOpacity={0.8}
-                  style={{
-                    width: 78,
-                    height: 52,
-                    borderRadius: 10,
-                    borderWidth: 1.2,
-                    borderColor: '#e7c555',
-                    backgroundColor: '#fdf5da',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 6,
-                  }}
-                >
-                  <SansText
-                    style={{
-                      fontSize: 15,
-                      color: '#222',
-                    }}
-                  >
-                    {selectedDay || 'DD'}
-                  </SansText>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => setShowDatePicker('month')}
-                  activeOpacity={0.8}
-                  style={{
-                    flex: 1,
-                    height: 52,
-                    borderRadius: 10,
-                    borderWidth: 1.2,
-                    borderColor: '#e7c555',
-                    backgroundColor: '#fdf5da',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 6,
-                  }}
-                >
-                  <SansText
-                    style={{
-                      fontSize: 15,
-                      color: '#222',
-                    }}
-                    numberOfLines={1}
-                  >
-                    {selectedMonth
-                      ? MONTHS[parseInt(selectedMonth) - 1]
-                      : 'Month'}
-                  </SansText>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => setShowDatePicker('year')}
-                  activeOpacity={0.8}
-                  style={{
-                    width: 78,
-                    height: 52,
-                    borderRadius: 10,
-                    borderWidth: 1.2,
-                    borderColor: '#e7c555',
-                    backgroundColor: '#fdf5da',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 6,
-                  }}
-                >
-                  <SansText
-                    style={{
-                      fontSize: 15,
-                      color: '#222',
-                    }}
-                  >
-                    {selectedYear || 'YYYY'}
-                  </SansText>
-                </TouchableOpacity>
-              </View>
-
-              {/* ==============================
-                  AVAILABLE SLOTS
-              ============================== */}
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: 12,
-                }}
-              >
+            {method === 'call' && (
+              <>
                 <SansText
                   style={{
-                    fontSize: 15,
-                    color: '#222',
-                  }}
-                >
-                  Available Slots
-                </SansText>
-
-                <SansText
-                  style={{
-                    fontSize: 13,
-                    color: '#777',
-                  }}
-                >
-                  {selectedDate.toLocaleDateString('en-IN', {
-                    weekday: 'short',
-                    day: '2-digit',
-                    month: 'short',
-                  })}
-                </SansText>
-              </View>
-
-              {/* ==============================
-                  SLOT LOADING
-              ============================== */}
-
-              {(isSlotsLoading || isSlotsFetching) && (
-                <SansText
-                  style={{
+                    marginBottom: 10,
+                    marginTop: 10,
                     fontSize: 14,
-                    color: '#777',
+                    color: '#0D0D0D',
+                    lineHeight: 26,
+                  }}
+                >
+                  Select Date
+                </SansText>
+
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                    marginBottom: 20,
+                  }}
+                >
+                  <TouchableOpacity
+                    onPress={() => setShowDatePicker('day')}
+                    activeOpacity={0.8}
+                    style={{
+                      width: 78,
+                      height: 52,
+                      borderRadius: 10,
+                      borderWidth: 1.2,
+                      borderColor: '#e7c555',
+                      backgroundColor: '#fdf5da',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      paddingHorizontal: 6,
+                    }}
+                  >
+                    <SansText style={{ fontSize: 15, color: '#222' }}>
+                      {selectedDay || 'DD'}
+                    </SansText>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => setShowDatePicker('month')}
+                    activeOpacity={0.8}
+                    style={{
+                      flex: 1,
+                      height: 52,
+                      borderRadius: 10,
+                      borderWidth: 1.2,
+                      borderColor: '#e7c555',
+                      backgroundColor: '#fdf5da',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      paddingHorizontal: 6,
+                    }}
+                  >
+                    <SansText
+                      style={{ fontSize: 15, color: '#222' }}
+                      numberOfLines={1}
+                    >
+                      {selectedMonth
+                        ? MONTHS[parseInt(selectedMonth, 10) - 1]
+                        : 'Month'}
+                    </SansText>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => setShowDatePicker('year')}
+                    activeOpacity={0.8}
+                    style={{
+                      width: 78,
+                      height: 52,
+                      borderRadius: 10,
+                      borderWidth: 1.2,
+                      borderColor: '#e7c555',
+                      backgroundColor: '#fdf5da',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      paddingHorizontal: 6,
+                    }}
+                  >
+                    <SansText style={{ fontSize: 15, color: '#222' }}>
+                      {selectedYear || 'YYYY'}
+                    </SansText>
+                  </TouchableOpacity>
+                </View>
+
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
                     marginBottom: 12,
                   }}
                 >
-                  Loading available slots...
-                </SansText>
-              )}
+                  <SansText style={{ fontSize: 15, color: '#222' }}>
+                    Available Slots
+                  </SansText>
 
-              {/* ==============================
-                  NO SLOTS
-              ============================== */}
+                  <SansText style={{ fontSize: 13, color: '#777' }}>
+                    {isValidDate(selectedDate)
+                      ? selectedDate.toLocaleDateString('en-IN', {
+                          weekday: 'short',
+                          day: '2-digit',
+                          month: 'short',
+                        })
+                      : ''}
+                  </SansText>
+                </View>
 
-              {!isSlotsLoading && !isSlotsFetching && slots.length === 0 && (
-                <View
-                  style={{
-                    paddingVertical: 20,
-                  }}
-                >
+                {(isSlotsLoading || isSlotsFetching) && (
                   <SansText
                     style={{
                       fontSize: 14,
                       color: '#777',
-                      textAlign: 'center',
+                      marginBottom: 12,
                     }}
                   >
-                    No slots are available for this date.
+                    Loading available slots...
                   </SansText>
-                </View>
-              )}
+                )}
 
-              {/* ==============================
-                  SLOT LIST
-              ============================== */}
-
-              {slots
-                ?.filter((slot: any) => !slot.isBooked)
-                .map((slot: any) => {
-                  const isSelected = selectedSlotId === slot?._id;
-
-                  return (
-                    <TouchableOpacity
-                      key={slot?._id}
-                      onPress={() => {
-                        setSelectedSlotId(slot?._id ?? null);
-                        setBookedSlotId(data?.data?._id ?? null);
-                      }}
+                {!isSlotsLoading && !isSlotsFetching && slots.length === 0 && (
+                  <View style={{ paddingVertical: 20 }}>
+                    <SansText
                       style={{
-                        borderWidth: 1,
-                        borderColor: isSelected ? '#e7c555' : '#E5E5E5',
-                        backgroundColor: isSelected ? '#fdf5da' : '#FFF',
-                        borderRadius: 12,
-                        paddingHorizontal: 16,
-                        paddingVertical: 15,
-                        marginBottom: 10,
+                        fontSize: 14,
+                        color: '#777',
+                        textAlign: 'center',
                       }}
                     >
-                      <SansText
+                      No slots are available for this date.
+                    </SansText>
+                  </View>
+                )}
+
+                {slots
+                  ?.filter((slot: any) => !slot.isBooked)
+                  .map((slot: any) => {
+                    const isSelected = selectedSlotId === slot?._id;
+                    return (
+                      <TouchableOpacity
+                        key={slot?._id}
+                        onPress={() => {
+                          setSelectedSlotId(slot?._id ?? null);
+                          setBookedSlotId(data?.data?._id ?? null);
+                        }}
                         style={{
-                          fontSize: 14,
-                          fontWeight: '600',
-                          color: '#222',
+                          borderWidth: 1,
+                          borderColor: isSelected ? '#e7c555' : '#E5E5E5',
+                          backgroundColor: isSelected ? '#fdf5da' : '#FFF',
+                          borderRadius: 12,
+                          paddingHorizontal: 16,
+                          paddingVertical: 15,
+                          marginBottom: 10,
                         }}
                       >
-                        {slot?.startTime || slot?.start || slot?.from} -{' '}
-                        {slot?.endTime || slot?.end || slot?.to}
-                      </SansText>
-                    </TouchableOpacity>
-                  );
-                })}
-            </>
-          )}
-        </View>
-      ),
+                        <SansText
+                          style={{
+                            fontSize: 14,
+                            fontWeight: '600',
+                            color: '#222',
+                          }}
+                        >
+                          {slot?.startTime || slot?.start || slot?.from} -{' '}
+                          {slot?.endTime || slot?.end || slot?.to}
+                        </SansText>
+                      </TouchableOpacity>
+                    );
+                  })}
+              </>
+            )}
+          </View>
+        ),
 
-      /*
-       * Step 3 is always valid when there is a reason.
-       *
-       * For CALL:
-       * reason + slot required.
-       *
-       * For CHAT:
-       * only reason required.
-       */
-      validate: (value: string) => {
-        const hasReason = !!value && value.trim().length > 0;
-
-        if (!hasReason) {
-          return false;
-        }
-
-        if (method === 'call') {
-          return !!selectedSlotId;
-        }
-
-        return true;
+        validate: (value: string) => {
+          const hasReason = !!value && value.trim().length > 0;
+          if (!hasReason) return false;
+          if (method === 'call') return !!selectedSlotId;
+          return true;
+        },
       },
-    },
-  ];
+    ],
+    [
+      savedMode,
+      savedGuidance,
+      savedRequestMessage,
+      method,
+      selectedDay,
+      selectedMonth,
+      selectedYear,
+      selectedDate,
+      selectedSlotId,
+      bookedSlotId,
+      slots,
+      data,
+      isSlotsLoading,
+      isSlotsFetching,
+    ],
+  );
 
   const currentQuestion = questions[step];
 
   if (!currentQuestion) {
     return null;
   }
-
-  // ==================================================
-  // SCREEN
-  // ==================================================
 
   return (
     <AnimatedScreen>
@@ -773,10 +673,6 @@ const RequestConsultationForm = () => {
         >
           {currentQuestion.render}
         </QuestionScreen>
-
-        {/* ==================================================
-            DATE PICKER MODAL (Day / Month / Year)
-        ================================================== */}
 
         <Modal
           visible={showDatePicker !== null}
@@ -843,7 +739,6 @@ const RequestConsultationForm = () => {
                 contentContainerStyle={{ gap: 10 }}
                 renderItem={({ item }) => {
                   const isSelected = isDateItemSelected(item.value);
-
                   return (
                     <TouchableOpacity
                       style={{

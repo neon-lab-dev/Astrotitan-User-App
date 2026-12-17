@@ -9,8 +9,13 @@ import SkeletonLoader from '../../../../components/reusable/SkeletonLoader/Skele
 import SessionHistoryCard from '../../../../components/SessionHistoryPage/SessionHistoryCard/SessionHistoryCard';
 import AppBar from '../../../../components/reusable/AppBar/AppBar';
 import { useGetMyConsultationRequestsBookingsQuery } from '../../../../redux/features/consultation/consultationApi';
-import { useNavigation } from '@react-navigation/native';
-import { NavigationProp } from '../../../../components/shared/AppHeader/AppHeader';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../../../navigation/types';
+import {
+  useNavigation,
+} from '@react-navigation/native';
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const SessionHistory = () => {
   const navigation = useNavigation<NavigationProp>();
@@ -80,10 +85,7 @@ const SessionHistory = () => {
             contentContainerStyle={styles.scrollContent}
             style={{ flex: 1 }}
           >
-            <AppBar
-              title="Session Logs"
-              onBackPress={() => navigation.goBack()}
-            />
+            <AppBar title="Session Logs" onPressBack={() => navigation.navigate('SessionHistory')} />
 
             <View style={styles.content}>{renderContent()}</View>
           </ScrollView>

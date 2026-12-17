@@ -1,18 +1,18 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useEffect, useRef } from "react";
-import { View } from "react-native";
+import React, { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated";
-import { useNavigation } from "@react-navigation/native";
-import { useDispatch } from "react-redux";
-import { setAuth, updateUser } from "../../redux/features/auth/authSlice";
-import ScreenWrapper from "../../components/layout/ScreenWrapper";
-import { SatoshiText } from "../../components/reusable/Text/SatoshiText";
-import { Storage } from "../../services/storage/storage";
-import { useLazyGetMeQuery } from "../../redux/features/auth/authApi";
+} from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
+import { useDispatch } from 'react-redux';
+import { setAuth, updateUser } from '../../redux/features/auth/authSlice';
+import ScreenWrapper from '../../components/layout/ScreenWrapper';
+import { SatoshiText } from '../../components/reusable/Text/SatoshiText';
+import { Storage } from '../../services/storage/storage';
+import { useLazyGetMeQuery } from '../../redux/features/auth/authApi';
 
 const SplashScreen = () => {
   const dispatch = useDispatch();
@@ -22,30 +22,30 @@ const SplashScreen = () => {
   const [getMe] = useLazyGetMeQuery();
   const hasInitialized = useRef(false);
 
-useEffect(() => {
-  opacity.value = withTiming(1, { duration: 500 });
-  scale.value = withTiming(1, { duration: 500 });
+  useEffect(() => {
+    opacity.value = withTiming(1, { duration: 500 });
+    scale.value = withTiming(1, { duration: 500 });
 
-  if (!hasInitialized.current) {
-    hasInitialized.current = true;
-    initializeApp();
-  }
+    if (!hasInitialized.current) {
+      hasInitialized.current = true;
+      initializeApp();
+    }
 
-  return () => {
-    hasInitialized.current = true;
-  };
-}, []);
+    return () => {
+      hasInitialized.current = true;
+    };
+  }, []);
 
   const initializeApp = async () => {
     try {
-      console.log("🔍 Initializing app...");
+      console.log('🔍 Initializing app...');
 
       // Get stored data
       const token = await Storage.getAccessToken();
       const user = await Storage.getUser();
       const onboardingDone = await Storage.getOnboardingDone();
 
-      console.log("📦 Storage data:", {
+      console.log('📦 Storage data:', {
         hasToken: !!token,
         hasUser: !!user,
         onboardingDone: onboardingDone,
@@ -53,7 +53,7 @@ useEffect(() => {
 
       // ✅ Case 1: User has valid token
       if (token) {
-        console.log("🔑 Token found, authenticating...");
+        console.log('🔑 Token found, authenticating...');
 
         dispatch(setAuth({ token, user }));
 
@@ -61,7 +61,7 @@ useEffect(() => {
           const meRes = await getMe({}).unwrap();
           const finalUser = meRes.data;
 
-          console.log("👤 User data fetched:", {
+          console.log('👤 User data fetched:', {
             id: finalUser?._id,
             isProfileCompleted: finalUser?.profile?.isProfileCompleted,
           });
@@ -78,19 +78,19 @@ useEffect(() => {
 
           // Navigate immediately
           if (isProfileCompleted) {
-            console.log("✅ Profile completed, going to HomeTabs");
+            console.log('✅ Profile completed, going to HomeTabs');
             navigation.reset({
               index: 0,
-              routes: [{ name: "HomeTabs" }],
+              routes: [{ name: 'HomeTabs' }],
             });
           } else {
-            console.log("⚠️ Profile not completed, going to MultiStepForm");
-            navigation.replace("MultiStepForm");
+            console.log('⚠️ Profile not completed, going to MultiStepForm');
+            navigation.replace('MultiStepForm');
           }
 
           return;
         } catch (authError: any) {
-          console.error("❌ Auth error:", authError);
+          console.error('❌ Auth error:', authError);
           // If auth fails, clear token and go to login
           await Storage.removeAccessToken();
           await Storage.removeUser();
@@ -99,22 +99,21 @@ useEffect(() => {
       }
 
       // ✅ Case 2: No token or auth failed
-      console.log("ℹ️ No valid token, checking onboarding status");
+      console.log('ℹ️ No valid token, checking onboarding status');
 
       // Navigate based on onboarding status
       if (onboardingDone) {
-        console.log("✅ Onboarding done, going to Login");
-        navigation.replace("LoginWithEmail");
+        console.log('✅ Onboarding done, going to Login');
+        navigation.replace('LoginWithEmail');
       } else {
-        console.log("🔄 Onboarding not done, going to Onboarding");
-        navigation.replace("Onboarding");
+        console.log('🔄 Onboarding not done, going to Onboarding');
+        navigation.replace('Onboarding');
       }
-
     } catch (error: any) {
-      console.error("❌ Initialize app error:", error);
+      console.error('❌ Initialize app error:', error);
       // Fallback: go to login after delay
       setTimeout(() => {
-        navigation.replace("LoginWithEmail");
+        navigation.replace('LoginWithEmail');
       }, 1000);
     }
   };
@@ -133,17 +132,17 @@ useEffect(() => {
       <View
         style={{
           flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: "#FFFFFF",
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: '#FFFFFF',
         }}
       >
         <Animated.View style={logoStyle}>
           <SatoshiText
             style={{
-              color: "#D4AF37",
+              color: '#D4AF37',
               fontSize: 32,
-              fontFamily: "Satoshi-Bold",
+              fontFamily: 'Satoshi-Bold',
             }}
           >
             AstroTitan

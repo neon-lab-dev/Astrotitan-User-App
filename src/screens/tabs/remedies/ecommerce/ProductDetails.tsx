@@ -451,7 +451,7 @@ const ProductDetails = () => {
                   height: 52,
                   borderRadius: 999,
                 }}
-                iconName="AddIcon"
+                iconName="CartIcon"
                 iconPosition="left"
               />
 

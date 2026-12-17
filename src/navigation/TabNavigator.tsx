@@ -78,7 +78,7 @@ export default function TabNavigator() {
         component={KundaliNavigator}
         options={({ route }): any => ({
           title: 'Kundali',
-          tabIcon: { active: 'calendarActive', inactive: 'calendarInactive' },
+          tabIcon: { active: 'KundaliActive', inactive: 'kundaliDefault' },
           tabBarStyle: shouldHideTabBar(route)
             ? { display: 'none' }
             : undefined,

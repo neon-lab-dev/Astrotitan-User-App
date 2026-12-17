@@ -28,13 +28,61 @@ import { useNavigation } from '@react-navigation/native';
 import AppBar from '../../../../components/reusable/AppBar/AppBar';
 import ProductImages from '../../../../components/ProductDetailsPage/ProductImages/ProductImages';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import RenderHTML, {
+  defaultSystemFonts,
+  MixedStyleDeclaration,
+} from "react-native-render-html";
+import { useWindowDimensions } from "react-native";
 
 const PujaDetails = () => {
   const insets = useSafeAreaInsets();
   const route = useRoute<any>();
 
   type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+  const { width } = useWindowDimensions();
 
+const systemFonts = [
+  ...defaultSystemFonts,
+  "Satoshi-Regular",
+  "Satoshi-Medium",
+  "Satoshi-Bold",
+];
+
+const htmlStyles: Record<string, MixedStyleDeclaration> = {
+  body: {
+    color: "#4A4A4A",
+    fontSize: 14,
+    lineHeight: 28,
+    fontFamily: "Satoshi-Regular",
+  },
+  div: {
+    color: "#4A4A4A",
+    fontSize: 14,
+    lineHeight: 28,
+    fontFamily: "Satoshi-Regular",
+    marginBottom: 12,
+  },
+  p: {
+    color: "#4A4A4A",
+    fontSize: 14,
+    lineHeight: 28,
+    fontFamily: "Satoshi-Regular",
+    marginBottom: 12,
+  },
+  b: { fontFamily: "Satoshi-Bold", color: "#1A1A1A" },
+  strong: { fontFamily: "Satoshi-Bold", color: "#1A1A1A" },
+  i: { fontStyle: "italic" },
+  em: { fontStyle: "italic" },
+  ul: { marginVertical: 10, fontFamily: "Satoshi-Regular" },
+  ol: { marginVertical: 10, fontFamily: "Satoshi-Regular" },
+  li: {
+    color: "#4A4A4A",
+    fontSize: 14,
+    lineHeight: 28,
+    fontFamily: "Satoshi-Regular",
+    marginBottom: 6,
+  },
+};
   const navigation = useNavigation<NavigationProp>();
   const [refreshing, setRefreshing] = useState(false);
   const id = Array.isArray(route.params?.id)
@@ -552,14 +600,30 @@ const PujaDetails = () => {
                     color="#111"
                   />
                 </Pressable>
+                <View style={styles.bulletContainer}>
+  <RenderHTML
+    contentWidth={width - 40}
+    source={{
+      html: puja?.howThisPujaPerformed,
+    }}
+    systemFonts={systemFonts}
+    tagsStyles={htmlStyles}
+    baseStyle={{
+      fontFamily: "Satoshi",
+      color: "#4A4A4A",
+      fontSize: 14,
+      lineHeight: 28,
+    }}
+  />
+</View>
 
-                {howExpanded && (
+                {/* {howExpanded && (
                   <View style={styles.bulletContainer}>
                     <SansText style={styles.bulletText}>
                       {puja?.howThisPujaPerformed}
                     </SansText>
                   </View>
-                )}
+                )} */}
               </View>
 
               <View

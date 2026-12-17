@@ -1,7 +1,7 @@
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable react-native/no-inline-styles */
-import ArrowRoundedIcon from '@/assets/icons/actions/arrow-down-round.svg';
 import React, { useCallback, useState } from 'react';
+import EditIcon from "@/assets/icons/visual/edit.svg"
 import {
   Image,
   RefreshControl,
@@ -137,21 +137,17 @@ const ProfileScreen = () => {
                 style={styles.avatar}
               />
               <TouchableOpacity
-                  onPress={() => {
-                    navigation.navigate('PersonalInformation');
-                  }}
-                  style={{
-                    backgroundColor: '#F5F5F5',
-
-                    padding: 12,
-
-                    borderRadius: 40,
-
-                    
-                  }}
-                >
-                  <ArrowRoundedIcon color="#0D0D0D" />
-                </TouchableOpacity>
+  onPress={() => navigation.navigate('PersonalInformation')}
+  style={{
+    backgroundColor: '#F5F5F5',
+    padding: 12,
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  }}
+>
+  <EditIcon width={20} height={20} />
+</TouchableOpacity>
 </View>
               {/* PROFILE INFO */}
               <View style={styles.profileLeft}>

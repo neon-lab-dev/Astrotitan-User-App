@@ -419,6 +419,8 @@
 			<dict>
 				<key>application-identifier</key>
 				<string>W84U7K2HW3.com.astrotitanuser</string>
+				<key>aps-environment</key>
+				<string>production</string>
 				<key>com.apple.developer.team-identifier</key>
 				<string>W84U7K2HW3</string>
 				<key>get-task-allow</key>
@@ -429,7 +431,7 @@
 			<key>profile</key>
 			<dict>
 				<key>UUID</key>
-				<string>55ea303e-5a2a-4627-974b-b8e125521a2c</string>
+				<string>2e395b54-459b-4997-b18f-88655e7777aa</string>
 				<key>dateExpires</key>
 				<string>28/11/27</string>
 				<key>name</key>

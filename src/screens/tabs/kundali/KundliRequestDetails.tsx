@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 
 import { useRoute, useNavigation } from '@react-navigation/native';
-
+import { ICONS } from '../../../assets/svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SansText } from '../../../components/reusable/Text/SansText';
@@ -203,9 +203,7 @@ const KundliRequestDetails = () => {
                 style={styles.backButton}
               >
 
-                <SansText style={styles.backIcon}>
-                  ←
-                </SansText>
+            <ICONS.ArrowIcon height={24} width={24}/>
 
                 <SansText style={styles.backLabel}>
                   Back
@@ -716,6 +714,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: -5,
+    justifyContent:'center'
   },
 
 
@@ -804,7 +803,7 @@ const styles = StyleSheet.create({
   metaValue: {
     fontSize: 15,
     color: '#1A1A1A',
-    fontWeight: '600',
+    fontWeight: '400',
   },
 
 

@@ -99,8 +99,8 @@ const ProductCard = ({ item }: ProductCardProps) => {
 
         {/* Rating */}
         <View style={styles.ratingContainer}>
-          <StarIcon width={12} height={12} fill="#FFB800" />
-          <SansText style={styles.reviewCount}>{rating}</SansText>
+          <StarIcon width={16} height={16} fill="#FFB800" /> 
+          <SansText style={styles.reviewCount}>{rating}</SansText>. 
           <SansText style={[styles.reviewCount, { marginLeft: 4 }]}>
             ({reviews?.length || 0})
           </SansText>
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   reviewCount: {
-    fontSize: 10,
+    fontSize: 12,
     color: '#8E8E93',
   },
   priceContainer: {

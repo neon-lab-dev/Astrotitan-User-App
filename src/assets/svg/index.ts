@@ -12,6 +12,7 @@ import CalenderIcon from "@/assets/icons/navigation/calendar.svg";
 import LocationIcon from "@/assets/icons/navigation/location.svg";
 import NoteIcon from "@/assets/icons/navigation/note.svg";
 import PackageIcon from "@/assets/icons/navigation/package.svg";
+import StarIntent from "@/assets/icons/navigation/star-intent.svg";
 import StarActive from "@/assets/icons/navigation/star-active.svg";
 import StarInactive from "@/assets/icons/navigation/star-inactive.svg";
 import TransactionIcon from "@/assets/icons/navigation/transaction.svg";
@@ -69,7 +70,7 @@ import MuteWhite from "@/assets/icons/actions/mute-white.svg";
 import MuteRed from "@/assets/icons/actions/mute-red.svg";
 import VideoCallRed from "@/assets/icons/actions/video-call-red.svg";
 import VideoCallWhite from "@/assets/icons/actions/video-call-white.svg";
-
+import EditIcon from '@/assets/icons/visual/edit.svg'
 
 
 import BirthChart from "@/assets/icons/visual/Birth-Chart.svg";
@@ -156,7 +157,7 @@ export const ICONS = {
   MuteRed: MuteRed,
   VideoCallRed: VideoCallRed,
   VideoCallWhite: VideoCallWhite,
-
+  StarIntent:StarIntent,
   birthChart: BirthChart,
   business: Business,
   career: Career,
@@ -169,13 +170,14 @@ export const ICONS = {
   foreignTravel: ForeignTravel,
   gemstone: Gemstone,
   health: Health,
-  kundaliActive: KundaliActive,
+  KundaliActive: KundaliActive,
   kundaliDefault: KundaliDefault,
   love: Love,
   marriage: Marriage,
   notificationDefault: NotificationDefault,
   property: Property,
   yearly: Yearly,
+  EditIcon:EditIcon,
 };
 
 export type IconName = keyof typeof ICONS;

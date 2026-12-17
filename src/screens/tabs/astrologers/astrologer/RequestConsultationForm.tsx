@@ -9,7 +9,13 @@ import TieIcon from '@/assets/icons/visual/intent/tie.svg';
 import WellnessIcon from '@/assets/icons/visual/intent/wellness.svg';
 import ChatIcon from '@/assets/icons/actions/bubble-chat.svg';
 import CallIcon from '@/assets/icons/visual/call.svg';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Alert,
   Pressable,
@@ -17,6 +23,9 @@ import {
   View,
   Modal,
   FlatList,
+  Dimensions,
+  Platform,
+  StyleSheet,
 } from 'react-native';
 import { useSelector } from 'react-redux';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -51,11 +60,11 @@ const MONTHS = [
 ];
 
 const CURRENT_YEAR = new Date().getFullYear();
-const MIN_YEAR = CURRENT_YEAR - 100;
+const MAX_YEAR = CURRENT_YEAR + 100;
 
 const YEARS = Array.from(
-  { length: CURRENT_YEAR - MIN_YEAR + 1 },
-  (_, i) => String(CURRENT_YEAR - i),
+  { length: MAX_YEAR - CURRENT_YEAR + 1 },
+  (_, i) => String(CURRENT_YEAR + i),
 );
 
 const getDaysInMonth = (month: number, year: number) =>
@@ -65,11 +74,13 @@ const isValidDate = (d: unknown): d is Date =>
   d instanceof Date && !isNaN(d.getTime());
 
 type DatePickerType = 'day' | 'month' | 'year' | null;
+type DropdownPos = { top: number; left: number; width: number } | null;
+
+const ITEM_HEIGHT = 48;
+const DROPDOWN_MAX_HEIGHT = 320;
 
 /* ==================================================
-   STATIC OPTION ARRAYS — hoisted so their identity
-   never changes between renders (prevents child
-   effects from re-firing)
+   STATIC OPTION ARRAYS
 ================================================== */
 
 const MODE_OPTIONS = [
@@ -121,7 +132,7 @@ const RequestConsultationForm = () => {
     savedRequestMessage || '',
   );
 
-  // DATE STATE — single source of truth
+  // DATE STATE — persisted across step navigation
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -129,6 +140,11 @@ const RequestConsultationForm = () => {
 
   // DROPDOWN PICKER STATE
   const [showDatePicker, setShowDatePicker] = useState<DatePickerType>(null);
+  const [dropdownPos, setDropdownPos] = useState<DropdownPos>(null);
+
+  const dayRef = useRef<View>(null);
+  const monthRef = useRef<View>(null);
+  const yearRef = useRef<View>(null);
 
   // DD / MM / YYYY chip state
   const [selectedDay, setSelectedDay] = useState<string>(
@@ -154,11 +170,14 @@ const RequestConsultationForm = () => {
     )}-${String(d.getDate()).padStart(2, '0')}`;
   }, [selectedDate]);
 
-  // GET AVAILABLE SLOTS
+  // ==================================================
+  // SLOTS QUERY — always active when method === 'call'
+  // ==================================================
   const {
     data,
     isLoading: isSlotsLoading,
     isFetching: isSlotsFetching,
+    refetch: refetchSlots,
   } = useGetAllSlotsByAstrologerIdQuery(
     {
       id: astrologerId,
@@ -166,6 +185,8 @@ const RequestConsultationForm = () => {
     },
     {
       skip: method !== 'call',
+      refetchOnMountOrArgChange: true,
+      refetchOnFocus: true,
     },
   );
 
@@ -184,6 +205,16 @@ const RequestConsultationForm = () => {
     }
   }, [savedMode]);
 
+  // ==================================================
+  // ENSURE SLOTS LOAD WHEN RETURNING TO STEP 3
+  // ==================================================
+  useEffect(() => {
+    if (step === 2 && method === 'call' && astrologerId && formattedDate) {
+      // Trigger a refetch when arriving at step 3
+      refetchSlots();
+    }
+  }, [step, method, astrologerId, formattedDate]);
+
   /* ==================================================
      DAYS LIST
   ================================================== */
@@ -198,43 +229,77 @@ const RequestConsultationForm = () => {
   }, [selectedMonth, selectedYear]);
 
   /* ==================================================
-     ATOMIC DATE UPDATER — no effects, no loops
+     ATOMIC DATE UPDATER
   ================================================== */
 
   const updateDateParts = useCallback(
     (parts: { day?: string; month?: string; year?: string }) => {
-      setSelectedDay(prevDay => {
-        setSelectedMonth(prevMonth => {
-          setSelectedYear(prevYear => {
-            const nextDay = parts.day ?? prevDay;
-            const nextMonth = parts.month ?? prevMonth;
-            const nextYear = parts.year ?? prevYear;
+      const nextDay = parts.day ?? selectedDay;
+      const nextMonth = parts.month ?? selectedMonth;
+      const nextYear = parts.year ?? selectedYear;
 
-            const month = parseInt(nextMonth, 10);
-            const year = parseInt(nextYear, 10);
+      const month = parseInt(nextMonth, 10);
+      const year = parseInt(nextYear, 10);
 
-            if (!Number.isFinite(month) || month < 1 || month > 12) {
-              return prevYear;
-            }
-            if (!Number.isFinite(year) || year < MIN_YEAR || year > CURRENT_YEAR) {
-              return prevYear;
-            }
+      if (!Number.isFinite(month) || month < 1 || month > 12) return;
+      if (!Number.isFinite(year) || year < CURRENT_YEAR || year > MAX_YEAR) {
+        return;
+      }
 
-            const maxDay = getDaysInMonth(month, year);
-            let day = parseInt(nextDay, 10);
-            if (!Number.isFinite(day) || day < 1) day = 1;
-            if (day > maxDay) day = maxDay;
+      const maxDay = getDaysInMonth(month, year);
+      let day = parseInt(nextDay, 10);
+      if (!Number.isFinite(day) || day < 1) day = 1;
+      if (day > maxDay) day = maxDay;
 
-            setSelectedDate(new Date(year, month - 1, day));
-            return String(year);
-          });
-          return parts.month ?? prevMonth;
-        });
-        return parts.day ?? prevDay;
-      });
+      // Clamp past dates to today
+      const today = new Date();
+      if (
+        year === today.getFullYear() &&
+        (month < today.getMonth() + 1 ||
+          (month === today.getMonth() + 1 && day < today.getDate()))
+      ) {
+        setSelectedDay(String(today.getDate()).padStart(2, '0'));
+        setSelectedMonth(String(today.getMonth() + 1));
+        setSelectedYear(String(today.getFullYear()));
+        setSelectedDate(
+          new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+        );
+        return;
+      }
+
+      const safeDay = String(day).padStart(2, '0');
+      const safeMonth = String(month);
+      const safeYear = String(year);
+
+      setSelectedDay(safeDay);
+      setSelectedMonth(safeMonth);
+      setSelectedYear(safeYear);
+      setSelectedDate(new Date(year, month - 1, day));
     },
-    [],
+    [selectedDay, selectedMonth, selectedYear],
   );
+
+  /* ==================================================
+     ANCHORED DROPDOWN OPEN/CLOSE
+  ================================================== */
+
+  const openPicker = useCallback((type: DatePickerType) => {
+    const ref = type === 'day' ? dayRef : type === 'month' ? monthRef : yearRef;
+
+    ref.current?.measureInWindow((x, y, width, height) => {
+      setDropdownPos({
+        top: y + height + 8,
+        left: x,
+        width,
+      });
+      setShowDatePicker(type);
+    });
+  }, []);
+
+  const closePicker = useCallback(() => {
+    setShowDatePicker(null);
+    setDropdownPos(null);
+  }, []);
 
   /* ==================================================
      DATE DROPDOWN HANDLERS
@@ -243,27 +308,44 @@ const RequestConsultationForm = () => {
   const handleDaySelect = useCallback(
     (day: string) => {
       updateDateParts({ day });
-      setShowDatePicker(null);
-      setTimeout(() => setShowDatePicker('month'), 200);
+      closePicker();
     },
-    [updateDateParts],
+    [updateDateParts, closePicker],
   );
 
   const handleMonthSelect = useCallback(
     (month1Based: string) => {
       updateDateParts({ month: month1Based });
-      setShowDatePicker(null);
-      setTimeout(() => setShowDatePicker('year'), 200);
+      closePicker();
     },
-    [updateDateParts],
+    [updateDateParts, closePicker],
   );
 
   const handleYearSelect = useCallback(
     (year: string) => {
       updateDateParts({ year });
-      setShowDatePicker(null);
+      closePicker();
     },
-    [updateDateParts],
+    [updateDateParts, closePicker],
+  );
+
+  const handleDateItemPress = useCallback(
+    (v: string) => {
+      if (showDatePicker === 'day') handleDaySelect(v);
+      else if (showDatePicker === 'month') handleMonthSelect(v);
+      else if (showDatePicker === 'year') handleYearSelect(v);
+    },
+    [showDatePicker, handleDaySelect, handleMonthSelect, handleYearSelect],
+  );
+
+  const isDateItemSelected = useCallback(
+    (v: string) => {
+      if (showDatePicker === 'day') return selectedDay === v;
+      if (showDatePicker === 'month') return selectedMonth === v;
+      if (showDatePicker === 'year') return selectedYear === v;
+      return false;
+    },
+    [showDatePicker, selectedDay, selectedMonth, selectedYear],
   );
 
   const getDatePickerTitle = () => {
@@ -279,7 +361,7 @@ const RequestConsultationForm = () => {
     }
   };
 
-  const getDatePickerData = (): { value: string; label: string }[] => {
+  const pickerData = useMemo(() => {
     switch (showDatePicker) {
       case 'day':
         return days.map(d => ({ value: d, label: d }));
@@ -293,23 +375,21 @@ const RequestConsultationForm = () => {
       default:
         return [];
     }
-  };
+  }, [showDatePicker, days]);
 
-  const isDateItemSelected = (v: string) => {
-    if (showDatePicker === 'day') return selectedDay === v;
-    if (showDatePicker === 'month') return selectedMonth === v;
-    if (showDatePicker === 'year') return selectedYear === v;
-    return false;
-  };
+  const screenHeight = Dimensions.get('window').height;
+  const dropdownMaxHeight = dropdownPos
+    ? Math.min(DROPDOWN_MAX_HEIGHT, screenHeight - dropdownPos.top - 40)
+    : DROPDOWN_MAX_HEIGHT;
 
-  const handleDateItemPress = (v: string) => {
-    if (showDatePicker === 'day') handleDaySelect(v);
-    else if (showDatePicker === 'month') handleMonthSelect(v);
-    else if (showDatePicker === 'year') handleYearSelect(v);
-  };
+  const dropdownWidth = dropdownPos
+    ? showDatePicker === 'month'
+      ? Math.max(dropdownPos.width, 190)
+      : Math.max(dropdownPos.width, 120)
+    : 0;
 
   /* ==================================================
-     FINAL SUBMIT — memoized
+     FINAL SUBMIT
   ================================================== */
 
   const handleFinalSubmit = useCallback(
@@ -368,10 +448,7 @@ const RequestConsultationForm = () => {
   );
 
   /* ==================================================
-     QUESTIONS — built with useMemo so render/validate
-     identities are stable per state change.
-     NOTE: still includes inline closures, but they only
-     change when their captured state changes.
+     QUESTIONS
   ================================================== */
 
   const questions = useMemo(
@@ -464,6 +541,7 @@ const RequestConsultationForm = () => {
                   Select Date
                 </SansText>
 
+                {/* DD / Month / YYYY anchored fields */}
                 <View
                   style={{
                     flexDirection: 'row',
@@ -472,70 +550,73 @@ const RequestConsultationForm = () => {
                     marginBottom: 20,
                   }}
                 >
-                  <TouchableOpacity
-                    onPress={() => setShowDatePicker('day')}
-                    activeOpacity={0.8}
-                    style={{
-                      width: 78,
-                      height: 52,
-                      borderRadius: 10,
-                      borderWidth: 1.2,
-                      borderColor: '#e7c555',
-                      backgroundColor: '#fdf5da',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      paddingHorizontal: 6,
-                    }}
-                  >
-                    <SansText style={{ fontSize: 15, color: '#222' }}>
-                      {selectedDay || 'DD'}
-                    </SansText>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => setShowDatePicker('month')}
-                    activeOpacity={0.8}
-                    style={{
-                      flex: 1,
-                      height: 52,
-                      borderRadius: 10,
-                      borderWidth: 1.2,
-                      borderColor: '#e7c555',
-                      backgroundColor: '#fdf5da',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      paddingHorizontal: 6,
-                    }}
-                  >
-                    <SansText
-                      style={{ fontSize: 15, color: '#222' }}
-                      numberOfLines={1}
+                  <View ref={dayRef} collapsable={false} style={{ width: 78 }}>
+                    <TouchableOpacity
+                      onPress={() => openPicker('day')}
+                      activeOpacity={0.8}
+                      style={{
+                        height: 52,
+                        borderRadius: 10,
+                        borderWidth: 1.2,
+                        borderColor: '#e7c555',
+                        backgroundColor: '#fdf5da',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        paddingHorizontal: 6,
+                      }}
                     >
-                      {selectedMonth
-                        ? MONTHS[parseInt(selectedMonth, 10) - 1]
-                        : 'Month'}
-                    </SansText>
-                  </TouchableOpacity>
+                      <SansText style={{ fontSize: 15, color: '#222' }}>
+                        {selectedDay || 'DD'}
+                      </SansText>
+                    </TouchableOpacity>
+                  </View>
 
-                  <TouchableOpacity
-                    onPress={() => setShowDatePicker('year')}
-                    activeOpacity={0.8}
-                    style={{
-                      width: 78,
-                      height: 52,
-                      borderRadius: 10,
-                      borderWidth: 1.2,
-                      borderColor: '#e7c555',
-                      backgroundColor: '#fdf5da',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      paddingHorizontal: 6,
-                    }}
-                  >
-                    <SansText style={{ fontSize: 15, color: '#222' }}>
-                      {selectedYear || 'YYYY'}
-                    </SansText>
-                  </TouchableOpacity>
+                  <View ref={monthRef} collapsable={false} style={{ flex: 1 }}>
+                    <TouchableOpacity
+                      onPress={() => openPicker('month')}
+                      activeOpacity={0.8}
+                      style={{
+                        height: 52,
+                        borderRadius: 10,
+                        borderWidth: 1.2,
+                        borderColor: '#e7c555',
+                        backgroundColor: '#fdf5da',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        paddingHorizontal: 6,
+                      }}
+                    >
+                      <SansText
+                        style={{ fontSize: 15, color: '#222' }}
+                        numberOfLines={1}
+                      >
+                        {selectedMonth
+                          ? MONTHS[parseInt(selectedMonth, 10) - 1]
+                          : 'Month'}
+                      </SansText>
+                    </TouchableOpacity>
+                  </View>
+
+                  <View ref={yearRef} collapsable={false} style={{ width: 78 }}>
+                    <TouchableOpacity
+                      onPress={() => openPicker('year')}
+                      activeOpacity={0.8}
+                      style={{
+                        height: 52,
+                        borderRadius: 10,
+                        borderWidth: 1.2,
+                        borderColor: '#e7c555',
+                        backgroundColor: '#fdf5da',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        paddingHorizontal: 6,
+                      }}
+                    >
+                      <SansText style={{ fontSize: 15, color: '#222' }}>
+                        {selectedYear || 'YYYY'}
+                      </SansText>
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
                 <View
@@ -674,111 +755,173 @@ const RequestConsultationForm = () => {
           {currentQuestion.render}
         </QuestionScreen>
 
+        {/* ==================================================
+            ANCHORED DROPDOWN MODAL
+        ================================================== */}
         <Modal
-          visible={showDatePicker !== null}
+          visible={showDatePicker !== null && dropdownPos !== null}
           transparent
           animationType="fade"
-          onRequestClose={() => setShowDatePicker(null)}
+          onRequestClose={closePicker}
         >
-          <Pressable
-            style={{
-              flex: 1,
-              backgroundColor: 'rgba(0,0,0,0.45)',
-              justifyContent: 'flex-end',
-            }}
-            onPress={() => setShowDatePicker(null)}
-          >
-            <Pressable
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderTopLeftRadius: 24,
-                borderTopRightRadius: 24,
-                maxHeight: '65%',
-                paddingHorizontal: 20,
-                paddingTop: 20,
-                paddingBottom: 30,
-              }}
-              onPress={e => e.stopPropagation()}
-            >
+          <Pressable style={styles.backdrop} onPress={closePicker}>
+            {dropdownPos && (
               <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: 20,
-                }}
+                style={[
+                  styles.dropdown,
+                  {
+                    position: 'absolute',
+                    top: dropdownPos.top,
+                    left: dropdownPos.left,
+                    width: dropdownWidth,
+                    maxHeight: dropdownMaxHeight,
+                  },
+                ]}
+                onStartShouldSetResponder={() => true}
               >
-                <SatoshiText
-                  style={{
-                    fontSize: 18,
-                    fontFamily: 'Satoshi-Bold',
-                    color: '#1a1a2e',
-                  }}
-                >
-                  {getDatePickerTitle()}
-                </SatoshiText>
-
-                <TouchableOpacity onPress={() => setShowDatePicker(null)}>
-                  <SansText
+                <View style={styles.dropdownHeader}>
+                  <SatoshiText
                     style={{
-                      fontSize: 14,
-                      color: '#D4AF37',
-                      fontFamily: 'Satoshi-Medium',
+                      fontSize: 15,
+                      fontFamily: 'Satoshi-Bold',
+                      color: '#1a1a2e',
                     }}
                   >
-                    Close
-                  </SansText>
-                </TouchableOpacity>
-              </View>
+                    {getDatePickerTitle()}
+                  </SatoshiText>
 
-              <FlatList
-                data={getDatePickerData()}
-                keyExtractor={item => item.value}
-                numColumns={showDatePicker === 'month' ? 2 : 3}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ gap: 10 }}
-                renderItem={({ item }) => {
-                  const isSelected = isDateItemSelected(item.value);
-                  return (
-                    <TouchableOpacity
+                  <TouchableOpacity onPress={closePicker}>
+                    <SansText
                       style={{
-                        flex: 1,
-                        height: 50,
-                        margin: 5,
-                        borderRadius: 10,
-                        borderWidth: 1,
-                        borderColor: isSelected ? '#D4AF37' : '#E5E5E5',
-                        backgroundColor: isSelected
-                          ? 'rgba(212, 175, 55, 0.12)'
-                          : '#FFF',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        paddingHorizontal: 6,
+                        fontSize: 13,
+                        color: '#D4AF37',
+                        fontFamily: 'Satoshi-Medium',
                       }}
-                      onPress={() => handleDateItemPress(item.value)}
                     >
-                      <SansText
-                        style={{
-                          fontSize: 16,
-                          color: isSelected ? '#D4AF37' : '#1a1a2e',
-                          fontFamily: isSelected
-                            ? 'Satoshi-Bold'
-                            : 'Satoshi-Medium',
-                        }}
-                        numberOfLines={1}
+                      Close
+                    </SansText>
+                  </TouchableOpacity>
+                </View>
+
+                <FlatList
+                  data={pickerData}
+                  keyExtractor={item => item.value}
+                  numColumns={1}
+                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={styles.dropdownList}
+                  initialNumToRender={16}
+                  maxToRenderPerBatch={16}
+                  windowSize={5}
+                  removeClippedSubviews={false}
+                  ItemSeparatorComponent={DropdownSeparator}
+                  renderItem={({ item }) => {
+                    const isSelected = isDateItemSelected(item.value);
+                    return (
+                      <TouchableOpacity
+                        style={[
+                          styles.dropdownItem,
+                          isSelected && styles.dropdownItemActive,
+                        ]}
+                        onPress={() => handleDateItemPress(item.value)}
+                        activeOpacity={0.6}
                       >
-                        {item.label}
-                      </SansText>
-                    </TouchableOpacity>
-                  );
-                }}
-              />
-            </Pressable>
+                        <SansText
+                          style={[
+                            styles.dropdownItemText,
+                            isSelected && styles.dropdownItemTextActive,
+                          ]}
+                          numberOfLines={1}
+                        >
+                          {item.label}
+                        </SansText>
+                        {isSelected && (
+                          <View style={styles.checkmarkWrap}>
+                            <SansText style={styles.checkmark}>✓</SansText>
+                          </View>
+                        )}
+                      </TouchableOpacity>
+                    );
+                  }}
+                />
+              </View>
+            )}
           </Pressable>
         </Modal>
       </ScreenWrapper>
     </AnimatedScreen>
   );
 };
+
+const DropdownSeparator = () => <View style={styles.separator} />;
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+  },
+  dropdown: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#E6E1D2',
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.12,
+        shadowRadius: 16,
+      },
+      android: { elevation: 12 },
+    }),
+  },
+  dropdownHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#F1ECE0',
+  },
+  dropdownList: {
+    paddingVertical: 4,
+  },
+  dropdownItem: {
+    height: ITEM_HEIGHT,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dropdownItemActive: {
+    backgroundColor: '#FBF4DC',
+  },
+  dropdownItemText: {
+    fontSize: 15,
+    color: '#1a1a2e',
+    fontFamily: 'Satoshi-Medium',
+    flex: 1,
+    letterSpacing: 0.1,
+  },
+  dropdownItemTextActive: {
+    color: '#A8861B',
+    fontFamily: 'Satoshi-Bold',
+  },
+  checkmarkWrap: {
+    width: 20,
+    alignItems: 'flex-end',
+  },
+  checkmark: {
+    fontSize: 15,
+    color: '#A8861B',
+    fontFamily: 'Satoshi-Bold',
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: '#F1ECE0',
+    marginHorizontal: 12,
+  },
+});
 
 export default RequestConsultationForm;

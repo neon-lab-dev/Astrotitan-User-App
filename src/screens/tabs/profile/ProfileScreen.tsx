@@ -136,17 +136,17 @@ const ProfileScreen = () => {
                 }
                 style={styles.avatar}
               />
-             <TouchableOpacity
+              <TouchableOpacity
   onPress={() => navigation.navigate('PersonalInformation')}
   style={{
     backgroundColor: '#F5F5F5',
     padding: 12,
     borderRadius: 40,
-    alignItems: '`center',
+    alignItems: 'center',
     justifyContent: 'center',
   }}
 >
-  <EditIcon width={20} height={20} />
+<EditIcon width={20} height={20} color="#0D0D0D" />
 </TouchableOpacity>
 </View>
               {/* PROFILE INFO */}

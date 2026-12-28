@@ -7,11 +7,7 @@ import {
   Image,
   RefreshControl,
 } from 'react-native';
-import {
-  useRoute,
-  useNavigation,
-  useFocusEffect,
-} from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { SatoshiText } from '../../../../components/reusable/Text/SatoshiText';
 import { SansText } from '../../../../components/reusable/Text/SansText';
 import { useGetSingleConsultationBookingsQuery } from '../../../../redux/features/consultation/consultationApi';
@@ -41,8 +37,9 @@ const SessionDetails = () => {
   const dispatch = useDispatch();
   const id = route.params?.id;
 
-  const { data, refetch, isLoading, isFetching, isError } =
-    useGetSingleConsultationBookingsQuery(id);
+  const { data, refetch, isLoading, isError } =
+    useGetSingleConsultationBookingsQuery(id, { skip: !id });
+
   const item = data?.data || {};
 
   // Extract data
@@ -92,7 +89,6 @@ const SessionDetails = () => {
       consultationId: id,
       otherParticipantName: astrologer.displayName,
       otherParticipantProfilePicture: astrologer.profilePicture,
-      // astrologerId: astrologer._id,
     });
   };
 
@@ -101,7 +97,6 @@ const SessionDetails = () => {
 
     try {
       setRefreshing(true);
-
       await Promise.all([refetch().unwrap()]);
     } catch (error) {
       console.log('REFRESH ERROR:', error);
@@ -110,27 +105,23 @@ const SessionDetails = () => {
     }
   }, [refreshing, refetch]);
 
-  useFocusEffect(
-    useCallback(() => {
-      const unsubscribe = navigation.addListener('beforeRemove', e => {
-        // Prevent default back behavior
-        e.preventDefault();
-        unsubscribe();
-        navigation.navigate('SessionHistory' as never);
-      });
-
-      return unsubscribe;
-    }, [navigation]),
-  );
+  const showSkeleton = !id || isLoading;
 
   if (isError) {
     return (
       <AnimatedScreen>
         <ScreenWrapper>
-          <AppBar title="Session Details" />
-          <View style={styles.emptyContainer}>
-            <NoteIcon height={124} width={124} />
-            <SansText style={styles.emptyText}>No session data found.</SansText>
+          <View style={styles.container}>
+            <AppBar
+              title="Session Details"
+              onPressBack={() => navigation.navigate('SessionHistory')}
+            />
+            <View style={styles.emptyContainer}>
+              <NoteIcon height={124} width={124} />
+              <SansText style={styles.emptyText}>
+                No session data found.
+              </SansText>
+            </View>
           </View>
         </ScreenWrapper>
       </AnimatedScreen>
@@ -140,29 +131,20 @@ const SessionDetails = () => {
   return (
     <AnimatedScreen>
       <ScreenWrapper>
-        {isLoading || isFetching ? (
-          <View style={styles.container}>
-            {/* Header */}
-            <AppBar
-              title="Session Details"
-              onPressBack={() => navigation.navigate('SessionHistory')}
-            />
+        <View style={styles.container}>
+          <AppBar
+            title="Session Details"
+            onPressBack={() => navigation.navigate('SessionHistory')}
+          />
 
-            {/* Skeleton Loader for Body */}
+          {showSkeleton ? (
             <SessionDetailsSkeleton />
-          </View>
-        ) : (
-          <View style={styles.container}>
-            {/* Header */}
-            <AppBar title="Session Details" />
-
+          ) : (
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={[
                 styles.contentContainer,
-                {
-                  paddingBottom: Math.max(insets.bottom, 40),
-                },
+                { paddingBottom: Math.max(insets.bottom, 40) },
               ]}
               refreshControl={
                 <RefreshControl
@@ -277,20 +259,6 @@ const SessionDetails = () => {
                 )}
               </View>
 
-              {/* Recommendations */}
-              {/* {item?.recommendations && (
-                <View style={styles.section}>
-                  <SatoshiText style={styles.sectionTitle}>
-                    Recommendations
-                  </SatoshiText>
-                  <View style={styles.recommendationsContainer}>
-                    <SansText style={styles.recommendationsText}>
-                      {item.recommendations}
-                    </SansText>
-                  </View>
-                </View>
-              )} */}
-
               {/* Session Notes */}
               {item?.recommendations && (
                 <SessionNotes recommendations={item?.recommendations} />
@@ -323,20 +291,16 @@ const SessionDetails = () => {
                 )}
               </View>
             </ScrollView>
-          </View>
-        )}
+          )}
+        </View>
       </ScreenWrapper>
     </AnimatedScreen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  contentContainer: {
-    padding: 16,
-  },
+  container: { flex: 1 },
+  contentContainer: { padding: 16 },
   profileCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -356,23 +320,15 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     marginRight: 14,
   },
-  profileInfo: {
-    flex: 1,
-  },
+  profileInfo: { flex: 1 },
   astrologerName: {
     fontSize: 16,
     fontFamily: 'Satoshi-Bold',
     color: '#1a1a2e',
     marginBottom: 2,
   },
-  astrologerSpecialty: {
-    fontSize: 12,
-    color: '#8E8E93',
-  },
-  statusContainer: {
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
+  astrologerSpecialty: { fontSize: 12, color: '#8E8E93' },
+  statusContainer: { alignItems: 'flex-start', marginBottom: 16 },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -381,11 +337,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     gap: 6,
   },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
   statusText: {
     fontSize: 12,
     fontFamily: 'Satoshi-Medium',
@@ -416,10 +368,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#F5F5F5',
   },
-  detailLabel: {
-    fontSize: 13,
-    color: '#8E8E93',
-  },
+  detailLabel: { fontSize: 13, color: '#8E8E93' },
   detailValue: {
     fontSize: 13,
     color: '#1a1a2e',
@@ -456,9 +405,7 @@ const styles = StyleSheet.create({
     color: '#1a1a2e',
     lineHeight: 18,
   },
-  actionContainer: {
-    marginTop: 8,
-  },
+  actionContainer: { marginTop: 8 },
   notScheduledContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -491,4 +438,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SessionDetails;
+export default SessionDetails; 

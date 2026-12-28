@@ -208,7 +208,7 @@ export default function AppInput({
               props.onChangeText?.(text);
             }}
             onBlur={props.onBlur}
-            placeholderTextColor="#575757"
+            placeholderTextColor="#8e8e8e"
             keyboardType={isPhone ? 'phone-pad' : props.keyboardType}
             secureTextEntry={
               isPassword ? hidePassword : props.secureTextEntry

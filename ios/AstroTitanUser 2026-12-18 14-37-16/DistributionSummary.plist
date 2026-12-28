@@ -28,7 +28,7 @@
 						<string>arm64</string>
 					</array>
 					<key>buildNumber</key>
-					<string>36914</string>
+					<string>39202</string>
 					<key>certificate</key>
 					<dict>
 						<key>SHA1</key>
@@ -48,7 +48,7 @@
 						<string>Niranjan Sarda</string>
 					</dict>
 					<key>versionNumber</key>
-					<string>2.6.0</string>
+					<string>2.6.11</string>
 				</dict>
 				<dict>
 					<key>architectures</key>
@@ -132,7 +132,7 @@
 						<string>Niranjan Sarda</string>
 					</dict>
 					<key>versionNumber</key>
-					<string>1.5.8</string>
+					<string>1.5.9</string>
 				</dict>
 				<dict>
 					<key>architectures</key>
@@ -224,7 +224,7 @@
 						<string>arm64</string>
 					</array>
 					<key>buildNumber</key>
-					<string>6010</string>
+					<string>7327</string>
 					<key>certificate</key>
 					<dict>
 						<key>SHA1</key>
@@ -252,7 +252,7 @@
 						<string>arm64</string>
 					</array>
 					<key>buildNumber</key>
-					<string>36914</string>
+					<string>39202</string>
 					<key>certificate</key>
 					<dict>
 						<key>SHA1</key>
@@ -272,7 +272,7 @@
 						<string>Niranjan Sarda</string>
 					</dict>
 					<key>versionNumber</key>
-					<string>2.6.0</string>
+					<string>2.6.11</string>
 				</dict>
 				<dict>
 					<key>architectures</key>
@@ -308,7 +308,7 @@
 						<string>arm64</string>
 					</array>
 					<key>buildNumber</key>
-					<string>36914</string>
+					<string>39202</string>
 					<key>certificate</key>
 					<dict>
 						<key>SHA1</key>
@@ -392,7 +392,7 @@
 						<string>arm64</string>
 					</array>
 					<key>buildNumber</key>
-					<string>36914</string>
+					<string>39202</string>
 					<key>certificate</key>
 					<dict>
 						<key>SHA1</key>
@@ -412,7 +412,7 @@
 						<string>Niranjan Sarda</string>
 					</dict>
 					<key>versionNumber</key>
-					<string>2.6.0</string>
+					<string>2.6.11</string>
 				</dict>
 			</array>
 			<key>entitlements</key>

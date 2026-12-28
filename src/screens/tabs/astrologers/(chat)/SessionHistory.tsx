@@ -11,9 +11,7 @@ import AppBar from '../../../../components/reusable/AppBar/AppBar';
 import { useGetMyConsultationRequestsBookingsQuery } from '../../../../redux/features/consultation/consultationApi';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../../navigation/types';
-import {
-  useNavigation,
-} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -33,7 +31,6 @@ const SessionHistory = () => {
 
     try {
       setRefreshing(true);
-
       await Promise.all([refetch().unwrap()]);
     } catch (error) {
       console.log('REFRESH ERROR:', error);
@@ -57,13 +54,11 @@ const SessionHistory = () => {
     }
 
     return (
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.listContainer}>
-          {bookings.map((item: any) => (
-            <SessionHistoryCard key={item._id} item={item} />
-          ))}
-        </View>
-      </ScrollView>
+      <View style={styles.listContainer}>
+        {bookings.map((item: any) => (
+          <SessionHistoryCard key={item._id} item={item} />
+        ))}
+      </View>
     );
   };
 
@@ -71,6 +66,12 @@ const SessionHistory = () => {
     <AnimatedScreen>
       <ScreenWrapper>
         <View style={styles.container}>
+          <AppBar
+            title="Session Logs"
+            onPressBack={() => {
+              navigation.getParent()?.navigate('ProfileTab');
+            }}
+          />
           <ScrollView
             showsVerticalScrollIndicator={false}
             refreshControl={
@@ -85,8 +86,6 @@ const SessionHistory = () => {
             contentContainerStyle={styles.scrollContent}
             style={{ flex: 1 }}
           >
-            <AppBar title="Session Logs" onPressBack={() => navigation.navigate('SessionHistory')} />
-
             <View style={styles.content}>{renderContent()}</View>
           </ScrollView>
         </View>
@@ -102,42 +101,15 @@ const SessionSkeleton = () => {
     <View style={styles.skeletonContainer}>
       {[1, 2, 3, 4, 5].map(item => (
         <View key={item} style={styles.skeletonItem}>
-          <SkeletonLoader
-            width={52}
-            height={52}
-            borderRadius={26}
-            array={[1]}
-          />
-
+          <SkeletonLoader width={52} height={52} borderRadius={26} array={[1]} />
           <View style={styles.skeletonContent}>
-            <SkeletonLoader
-              width={'55%'}
-              height={16}
-              borderRadius={8}
-              array={[1]}
-            />
+            <SkeletonLoader width={'55%'} height={16} borderRadius={8} array={[1]} />
             <View style={{ height: 8 }} />
-            <SkeletonLoader
-              width={'35%'}
-              height={12}
-              borderRadius={8}
-              array={[1]}
-            />
+            <SkeletonLoader width={'35%'} height={12} borderRadius={8} array={[1]} />
             <View style={{ height: 8 }} />
-            <SkeletonLoader
-              width={'25%'}
-              height={12}
-              borderRadius={8}
-              array={[1]}
-            />
+            <SkeletonLoader width={'25%'} height={12} borderRadius={8} array={[1]} />
           </View>
-
-          <SkeletonLoader
-            width={20}
-            height={20}
-            borderRadius={10}
-            array={[1]}
-          />
+          <SkeletonLoader width={20} height={20} borderRadius={10} array={[1]} />
         </View>
       ))}
     </View>
@@ -145,18 +117,10 @@ const SessionSkeleton = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  content: {
-    flex: 1,
-  },
-  listContainer: {
-    paddingVertical: 16,
-  },
+  container: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
+  content: { flex: 1 },
+  listContainer: { paddingVertical: 16 },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -169,21 +133,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#8E8E93',
   },
-  buttonContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  skeletonContainer: {
-    paddingVertical: 16,
-    gap: 20,
-  },
+  buttonContainer: { paddingHorizontal: 16, paddingBottom: 16 },
+  skeletonContainer: { paddingVertical: 16, gap: 20 },
   skeletonItem: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 8,
   },
-  skeletonContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
+  skeletonContent: { flex: 1, marginLeft: 12 },
 });

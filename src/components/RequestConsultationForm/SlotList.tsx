@@ -48,7 +48,7 @@ export const SlotList: React.FC<Props> = ({
   if (available.length === 0) {
     return (
       <View style={{ paddingVertical: 20 }}>
-        <SansText style={{ fontSize: 14, color: '#777', textAlign: 'center' }}>
+        <SansText style={{ fontSize: 14, color: '#ff0101', textAlign: 'center' }}>
           No slots are available for this date.
         </SansText>
       </View>
@@ -74,7 +74,7 @@ export const SlotList: React.FC<Props> = ({
             }}
           >
             <SansText
-              style={{ fontSize: 14, fontWeight: '600', color: '#222' }}
+              style={{ fontSize: 14, fontFamily:"Sans-Medium", color: '#222' }}
             >
               {slot?.startTime || slot?.start || slot?.from} -{' '}
               {slot?.endTime || slot?.end || slot?.to}

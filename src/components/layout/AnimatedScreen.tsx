@@ -6,20 +6,18 @@ import Animated, {
   withTiming,
   withDelay,
 } from 'react-native-reanimated';
-import { useRoute } from '@react-navigation/native';
+
 type Props = {
   children: ReactNode;
   delay?: number;
 };
 
 export default function AnimatedScreen({ children, delay = 0 }: Props) {
-  const route = useRoute();
-
   const translateY = useSharedValue(40);
   const opacity = useSharedValue(0);
 
   useEffect(() => {
-    translateY.value = 120;
+    translateY.value = 40;
     opacity.value = 0;
 
     translateY.value = withDelay(
@@ -36,12 +34,17 @@ export default function AnimatedScreen({ children, delay = 0 }: Props) {
         duration: 600,
       }),
     );
-  }, [route.name, delay, opacity, translateY]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [delay]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
     opacity: opacity.value,
   }));
 
-  return <Animated.View style={[{ flex: 1 }]}>{children}</Animated.View>;
+  return (
+    <Animated.View style={[{ flex: 1 }, animatedStyle]}>
+      {children}
+    </Animated.View>
+  );
 }

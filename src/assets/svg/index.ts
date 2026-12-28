@@ -70,7 +70,7 @@ import MuteWhite from "@/assets/icons/actions/mute-white.svg";
 import MuteRed from "@/assets/icons/actions/mute-red.svg";
 import VideoCallRed from "@/assets/icons/actions/video-call-red.svg";
 import VideoCallWhite from "@/assets/icons/actions/video-call-white.svg";
-import EditIcon from '@/assets/icons/visual/edit.svg'
+import EditIcon from '@/assets/icons/actions/edit.svg';
 
 
 import BirthChart from "@/assets/icons/visual/Birth-Chart.svg";

@@ -165,7 +165,7 @@ const QuestionScreen: React.FC<Props> = ({
         </ScrollView>
       </View>
 
-      {isValid && (
+      
         <View
           style={{
             padding: 16,
@@ -179,9 +179,10 @@ const QuestionScreen: React.FC<Props> = ({
             variant="solid"
             onPress={handleNext}
             loading={loading}
+            disabled={!isValid}
           />
         </View>
-      )}
+      
     </View>
   );
 };

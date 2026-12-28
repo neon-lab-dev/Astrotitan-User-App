@@ -73,7 +73,6 @@ export const Step3DetailsAndSlot: React.FC<Props> = ({
           onRequestMessageChange(text);
         }}
         placeholder="Tell the astrologer about your concern."
-        placeholderTextColor="#999"
         multiline
         numberOfLines={4}
         style={{ height: 100, textAlignVertical: 'top' }}
@@ -132,7 +131,7 @@ export const Step3DetailsAndSlot: React.FC<Props> = ({
                 </SansText>
               </TouchableOpacity>
             ) : (
-              <SansText style={{ fontSize: 13, color: '#777' }}>
+              <SansText style={{ fontSize: 13, color: '#222' }}>
                 {isValidDate(selectedDate)
                   ? selectedDate.toLocaleDateString('en-IN', {
                       weekday: 'short',

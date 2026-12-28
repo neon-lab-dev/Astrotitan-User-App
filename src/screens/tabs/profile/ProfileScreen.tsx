@@ -136,13 +136,13 @@ const ProfileScreen = () => {
                 }
                 style={styles.avatar}
               />
-              <TouchableOpacity
+             <TouchableOpacity
   onPress={() => navigation.navigate('PersonalInformation')}
   style={{
     backgroundColor: '#F5F5F5',
     padding: 12,
     borderRadius: 40,
-    alignItems: 'center',
+    alignItems: '`center',
     justifyContent: 'center',
   }}
 >

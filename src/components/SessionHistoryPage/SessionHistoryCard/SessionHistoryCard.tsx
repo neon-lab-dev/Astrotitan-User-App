@@ -18,7 +18,7 @@ const SessionHistoryCard = ({ item }: any) => {
       style={styles.card}
       activeOpacity={0.7}
       onPress={() => {
-        navigation.navigate('SessionDetails', { id: item._id });
+        navigation.navigate('SessionDetails', { id: item?._id });
       }}
     >
       {/* Left Section - Image */}

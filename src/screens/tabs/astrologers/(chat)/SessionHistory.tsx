@@ -68,9 +68,8 @@ const SessionHistory = () => {
         <View style={styles.container}>
           <AppBar
             title="Session Logs"
-            onPressBack={() => {
-              navigation.getParent()?.navigate('ProfileTab');
-            }}
+onPressBack={() => navigation.popToTop()}
+          
           />
           <ScrollView
             showsVerticalScrollIndicator={false}

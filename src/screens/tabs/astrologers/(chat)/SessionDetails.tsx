@@ -38,7 +38,8 @@ const SessionDetails = () => {
   const id = route.params?.id;
 
   const { data, refetch, isLoading, isError } =
-    useGetSingleConsultationBookingsQuery(id, { skip: !id });
+    useGetSingleConsultationBookingsQuery(id);
+
 
   const item = data?.data || {};
 
@@ -105,28 +106,166 @@ const SessionDetails = () => {
     }
   }, [refreshing, refetch]);
 
-  const showSkeleton = !id || isLoading;
+  // ✅ Single conditional — no gap between skeleton, error, and content
+  const renderContent = () => {
+    if (isLoading) {
+      return <SessionDetailsSkeleton />;
+    }
 
-  if (isError) {
+    // if (isError || !data?.data) {
+    //   return (
+    //     <View style={styles.emptyContainer}>
+    //       <NoteIcon height={124} width={124} />
+    //       <SansText style={styles.emptyText}>
+    //         No session data found.
+    //       </SansText>
+    //     </View>
+    //   );
+    // }
+
     return (
-      <AnimatedScreen>
-        <ScreenWrapper>
-          <View style={styles.container}>
-            <AppBar
-              title="Session Details"
-              onPressBack={() => navigation.navigate('SessionHistory')}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.contentContainer,
+          { paddingBottom: Math.max(insets.bottom, 40) },
+        ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#816B22"
+            colors={['#816B22']}
+            progressBackgroundColor="#FBF7EB"
+          />
+        }
+      >
+        {/* Astrologer Profile Card */}
+        <View style={styles.profileCard}>
+          <Image
+            source={
+              astrologer?.profilePicture
+                ? { uri: astrologer?.profilePicture }
+                : require('@/assets/images/user-profile-placeholder.png')
+            }
+            style={styles.profileImage}
+          />
+          <View style={styles.profileInfo}>
+            <SatoshiText style={styles.astrologerName}>
+              {astrologer?.displayName || 'Astrologer'}
+            </SatoshiText>
+            <SansText style={styles.astrologerSpecialty}>
+              {astrologer?.experience} Years Experience
+            </SansText>
+          </View>
+        </View>
+
+        {/* Status Badge */}
+        <View style={styles.statusContainer}>
+          <View style={[styles.statusBadge, { backgroundColor: '#ffffff' }]}>
+            <View
+              style={[
+                styles.statusDot,
+                { backgroundColor: getConsultationStatusColor(item?.status) },
+              ]}
             />
-            <View style={styles.emptyContainer}>
-              <NoteIcon height={124} width={124} />
-              <SansText style={styles.emptyText}>
-                No session data found.
+            <SansText
+              style={[
+                styles.statusText,
+                { color: getConsultationStatusColor(item?.status) },
+              ]}
+            >
+              {getConsultationStatusLabel(item?.status)}
+            </SansText>
+          </View>
+        </View>
+
+        {/* Session Details */}
+        <View style={styles.section}>
+          <SatoshiText style={styles.sectionTitle}>Session Details</SatoshiText>
+
+          <View style={styles.detailItem}>
+            <SansText style={styles.detailLabel}>Purpose</SansText>
+            <SansText
+              style={[styles.detailValue, { textTransform: 'capitalize' }]}
+            >
+              {item?.consultationFor || 'N/A'}
+            </SansText>
+          </View>
+
+          <View style={styles.detailItem}>
+            <SansText style={styles.detailLabel}>Type</SansText>
+            <SansText style={styles.detailValue}>
+              {item?.method === 'call' ? 'Call' : 'Chat'}
+            </SansText>
+          </View>
+
+          {isCall && (
+            <>
+              <View style={styles.detailItem}>
+                <SansText style={styles.detailLabel}>Date</SansText>
+                <SansText style={styles.detailValue}>
+                  {formatDate(meetingDate)}
+                </SansText>
+              </View>
+
+              {startTime && endTime && (
+                <View style={styles.detailItem}>
+                  <SansText style={styles.detailLabel}>Time</SansText>
+                  <SansText style={styles.detailValue}>
+                    {startTime} - {endTime}
+                  </SansText>
+                </View>
+              )}
+            </>
+          )}
+
+          {item?.requestMessage && (
+            <View style={styles.requestMessageContainer}>
+              <SansText style={styles.requestMessageLabel}>
+                Request Message
+              </SansText>
+              <SansText style={styles.requestMessage}>
+                {item.requestMessage}
               </SansText>
             </View>
-          </View>
-        </ScreenWrapper>
-      </AnimatedScreen>
+          )}
+        </View>
+
+        {/* Session Notes */}
+        {item?.recommendations && (
+          <SessionNotes recommendations={item?.recommendations} />
+        )}
+
+        {/* Action Buttons */}
+        <View style={styles.actionContainer}>
+          {isCall && isAccepted && (
+            <ReusableButton
+              title="Join Session"
+              onPress={handleJoinConsultation}
+              variant="solid"
+            />
+          )}
+
+          {isChat && isAccepted && (
+            <ReusableButton
+              title="Chat Now"
+              onPress={() => handleChatNow(item)}
+              variant="solid"
+            />
+          )}
+
+          {item?.status === 'pending' && (
+            <View style={styles.notScheduledContainer}>
+              <SansText style={styles.notScheduledText}>
+                Please wait for the astrologer to confirm the session.
+              </SansText>
+            </View>
+          )}
+        </View>
+      </ScrollView>
     );
-  }
+  };
 
   return (
     <AnimatedScreen>
@@ -136,162 +275,7 @@ const SessionDetails = () => {
             title="Session Details"
             onPressBack={() => navigation.navigate('SessionHistory')}
           />
-
-          {showSkeleton ? (
-            <SessionDetailsSkeleton />
-          ) : (
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={[
-                styles.contentContainer,
-                { paddingBottom: Math.max(insets.bottom, 40) },
-              ]}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={onRefresh}
-                  tintColor="#816B22"
-                  colors={['#816B22']}
-                  progressBackgroundColor="#FBF7EB"
-                />
-              }
-            >
-              {/* Astrologer Profile Card */}
-              <View style={styles.profileCard}>
-                <Image
-                  source={
-                    astrologer?.profilePicture
-                      ? { uri: astrologer?.profilePicture }
-                      : require('@/assets/images/user-profile-placeholder.png')
-                  }
-                  style={styles.profileImage}
-                />
-                <View style={styles.profileInfo}>
-                  <SatoshiText style={styles.astrologerName}>
-                    {astrologer?.displayName || 'Astrologer'}
-                  </SatoshiText>
-                  <SansText style={styles.astrologerSpecialty}>
-                    {astrologer?.experience} Years Experience
-                  </SansText>
-                </View>
-              </View>
-
-              {/* Status Badge */}
-              <View style={styles.statusContainer}>
-                <View
-                  style={[styles.statusBadge, { backgroundColor: '#ffffff' }]}
-                >
-                  <View
-                    style={[
-                      styles.statusDot,
-                      {
-                        backgroundColor: getConsultationStatusColor(
-                          item?.status,
-                        ),
-                      },
-                    ]}
-                  />
-                  <SansText
-                    style={[
-                      styles.statusText,
-                      { color: getConsultationStatusColor(item?.status) },
-                    ]}
-                  >
-                    {getConsultationStatusLabel(item?.status)}
-                  </SansText>
-                </View>
-              </View>
-
-              {/* Session Details */}
-              <View style={styles.section}>
-                <SatoshiText style={styles.sectionTitle}>
-                  Session Details
-                </SatoshiText>
-
-                <View style={styles.detailItem}>
-                  <SansText style={styles.detailLabel}>Purpose</SansText>
-                  <SansText
-                    style={[
-                      styles.detailValue,
-                      { textTransform: 'capitalize' },
-                    ]}
-                  >
-                    {item?.consultationFor || 'N/A'}
-                  </SansText>
-                </View>
-
-                <View style={styles.detailItem}>
-                  <SansText style={styles.detailLabel}>Type</SansText>
-                  <SansText style={styles.detailValue}>
-                    {item?.method === 'call' ? 'Call' : 'Chat'}
-                  </SansText>
-                </View>
-
-                {isCall && (
-                  <>
-                    <View style={styles.detailItem}>
-                      <SansText style={styles.detailLabel}>Date</SansText>
-                      <SansText style={styles.detailValue}>
-                        {formatDate(meetingDate)}
-                      </SansText>
-                    </View>
-
-                    {startTime && endTime && (
-                      <View style={styles.detailItem}>
-                        <SansText style={styles.detailLabel}>Time</SansText>
-                        <SansText style={styles.detailValue}>
-                          {startTime} - {endTime}
-                        </SansText>
-                      </View>
-                    )}
-                  </>
-                )}
-
-                {item?.requestMessage && (
-                  <View style={styles.requestMessageContainer}>
-                    <SansText style={styles.requestMessageLabel}>
-                      Request Message
-                    </SansText>
-                    <SansText style={styles.requestMessage}>
-                      {item.requestMessage}
-                    </SansText>
-                  </View>
-                )}
-              </View>
-
-              {/* Session Notes */}
-              {item?.recommendations && (
-                <SessionNotes recommendations={item?.recommendations} />
-              )}
-
-              {/* Action Buttons */}
-              <View style={styles.actionContainer}>
-                {isCall && isAccepted && (
-                  <ReusableButton
-                    title="Join Session"
-                    onPress={handleJoinConsultation}
-                    variant="solid"
-                  />
-                )}
-
-                {isChat && isAccepted && (
-                  <ReusableButton
-                    title="Chat Now"
-                    onPress={() => handleChatNow(item)}
-                    variant="solid"
-                  />
-                )}
-
-                {item?.status === 'pending' && (
-                  <View style={styles.notScheduledContainer}>
-                    <SansText style={styles.notScheduledText}>
-                      Please wait for the astrologer to confirm the session.
-                    </SansText>
-                  </View>
-                )}
-              </View>
-            </ScrollView>
-          )}
+          {renderContent()}
         </View>
       </ScreenWrapper>
     </AnimatedScreen>
@@ -438,4 +422,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SessionDetails; 
+export default SessionDetails;

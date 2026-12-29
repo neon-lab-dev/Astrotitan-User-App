@@ -6,7 +6,7 @@ import AnimatedScreen from '../../../../layout/AnimatedScreen';
 import { SatoshiText } from '../../../../reusable/Text/SatoshiText';
 import { SansText } from '../../../../reusable/Text/SansText';
 import { useNavigation } from '@react-navigation/native';
-import { useGetMeQuery } from '../../../../../redux/features/auth/authApi';
+import { useGetMeQuery, useLazyGetMeQuery } from '../../../../../redux/features/auth/authApi';
 import { useState } from 'react';
 import PremiumRequiredModal from '../../../../AstrologersPage/PremiumRequiredModal/PremiumRequiredModal';
 
@@ -15,8 +15,12 @@ export const AstrologerCard = ({ item }: any) => {
   const [showPremiumModal, setShowPremiumModal] = useState<boolean>(false);
   const { data: myProfile } = useGetMeQuery({});
 
-  const handleConsultPress = () => {
-    const isPremium = myProfile?.data?.profile?.isPremiumUser;
+    const [getMe] = useLazyGetMeQuery({});
+
+  const handleConsultPress = async() => {
+     const meRes = await getMe({}).unwrap();
+          const finalUser = meRes.data;
+    const isPremium = finalUser?.profile?.isPremiumUser;
     if (!isPremium) {
       setShowPremiumModal(true);
     } else {

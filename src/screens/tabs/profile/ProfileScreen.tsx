@@ -1,7 +1,9 @@
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable react-native/no-inline-styles */
 import React, { useCallback, useState } from 'react';
-import EditIcon from "@/assets/icons/visual/edit.svg"
+import EditIcon from "@/assets/icons/actions/pen.svg"
+
+
 import {
   Image,
   RefreshControl,
@@ -146,7 +148,7 @@ const ProfileScreen = () => {
     justifyContent: 'center',
   }}
 >
-<EditIcon width={20} height={20} color="#0D0D0D" />
+<EditIcon width={20} height={20}  color="#0D0D0D" />
 </TouchableOpacity>
 </View>
               {/* PROFILE INFO */}

@@ -33,7 +33,7 @@ export default function VerifiedPopup({ isProfileCompleted }: Props) {
 
       {/* TEXT */}
       <SatoshiText style={styles.title}>
-        {isProfileCompleted ? "Otp is verified!" : " Otp is verified! Let’s set up your profile."}
+        {isProfileCompleted ? "OTP is verified!" : " OTP is verified! Let’s set up your profile."}
       </SatoshiText>
 
       {/* BUTTON */}

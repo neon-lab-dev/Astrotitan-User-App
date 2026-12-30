@@ -213,6 +213,7 @@ const SubscriptionScreen = () => {
   const [showPlans, setShowPlans] = useState(false);
 
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+  const [selectedPlanPrice, setSelectedPlanPrice] = useState<any | null>(null);
 
   const openCancelSubscriptionSheet = () => {
     BottomSheetService.open(
@@ -271,7 +272,7 @@ const SubscriptionScreen = () => {
 
     try {
       setLoading(true);
-      const response = await createRazorpayOrder({ amount: 250 }).unwrap();
+      const response = await createRazorpayOrder({ amount: selectedPlanPrice }).unwrap();
       const razorpayOrder = response.data;
       await openRazorpayPayment(razorpayOrder);
       await handlePaymentSuccess(planId); // ✅ real id passed
@@ -501,7 +502,8 @@ const SubscriptionScreen = () => {
                 loading={isPlansLoading || loading}
                 onPress={() => {
                   setSelectedPlanId(plan._id); // keep for UI highlighting only
-                  handlePurchase(plan._id); // ✅ pass the id directly
+                  setSelectedPlanPrice(plan?.price)
+                  handlePurchase(plan._id);
                 }}
               />
             ))}

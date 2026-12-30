@@ -14,6 +14,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { NotificationManager } from './components/NotificationManager';
 // import { DevResetPanel } from './components/dev/DevResetPanel';
 import ZoomProvider from './providers/ZoomProvider';
+import { DevResetPanel } from './components/dev/DevResetPanel';
 // import { DevResetPanel } from './components/dev/DevResetPanel';
 
 function App() {
@@ -47,7 +48,7 @@ function AppContent() {
 
               <GlobalModal />
 
-              {/* <DevResetPanel /> */}
+              {/* <DevResetPanel/> */}
             </NavigationContainer>
           </ZoomProvider>
         </GestureHandlerRootView>

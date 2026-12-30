@@ -20,7 +20,7 @@ export default function OnboardingScreen() {
   const rotation = useSharedValue(0);
   const { width, height } = useWindowDimensions();
 
-  const imageSize = Math.min(width * 0.85, height * 0.38);
+  const imageSize = Math.min(width * 0.65, height * 0.38);
 
   const finish = async () => {
     await Storage.setOnboardingDone();
@@ -42,25 +42,21 @@ export default function OnboardingScreen() {
     };
   }, []);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}deg` }],
-  }));
+ 
 
   return (
     <ScreenWrapper>
       <View style={styles.container}>
         {/* Image stays in the top area */}
         <View style={styles.topSection}>
-          <Animated.View style={animatedStyle}>
             <Image
-              source={require("../../assets/images/planets.webp")}
+              source={require('../../assets/images/logo.jpeg')}
               style={{
-                width: imageSize,
+                width:imageSize,
                 height: imageSize,
+                borderRadius:999,
               }}
-              resizeMode="contain"
             />
-          </Animated.View>
         </View>
 
         {/* Text and button stay at the bottom */}

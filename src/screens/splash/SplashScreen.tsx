@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -137,15 +137,34 @@ const SplashScreen = () => {
           backgroundColor: '#FFFFFF',
         }}
       >
-        <Animated.View style={logoStyle}>
+        <Animated.View
+          style={[
+            logoStyle,
+            {
+              alignItems: 'center',
+              justifyContent: 'center',
+            },
+          ]}
+        >
+          <Image
+            source={require('../../assets/images/logo.jpeg')}
+            style={{
+              width: 130,
+              height: 130,
+              borderRadius: 100,
+            }}
+            resizeMode="cover"
+          />
           <SatoshiText
             style={{
-              color: '#D4AF37',
+              color: '#BD7209',
               fontSize: 32,
               fontFamily: 'Satoshi-Bold',
+              marginTop: 16,
+              textAlign: 'center',
             }}
           >
-            AstroTitan
+            Astrotitan
           </SatoshiText>
         </Animated.View>
       </View>
